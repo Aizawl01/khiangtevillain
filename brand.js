@@ -1,5 +1,5 @@
 // Motion is optional. The brand, film, services and contact are present in HTML.
-import {initMotion} from './motion.js';
+import {initMotion} from './motion.js?v=marquee-1';
 
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const boot = document.querySelector('#signal-boot');
