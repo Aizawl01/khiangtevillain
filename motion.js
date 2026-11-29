@@ -63,8 +63,6 @@ export function initMotion(art) {
       card.style.transform = enabled && innerWidth > 760 ? 'scale('+ (1 - overlap * .045) +')' : '';
       card.style.filter = enabled && innerWidth > 760 ? 'brightness('+(1 - overlap * .23)+')' : '';
     });
-    const loopWidth=ribbon.querySelector('.ribbon-group').getBoundingClientRect().width;
-    ribbon.querySelector('.ribbon-track').style.transform = enabled && loopWidth ? 'translateX('+(-((scrollY * .17) % loopWidth))+'px)' : '';
   };
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(paintScroll); } };
   addEventListener('scroll', schedule, {passive:true});
