@@ -1931,6 +1931,7 @@
         uniform float u_contrast;
         uniform float u_gamma;
         uniform float u_hideShad;
+        uniform vec2 u_levels;
         uniform int u_invert;
         uniform int u_colMode;
         uniform vec3 u_ink;
@@ -1949,16 +1950,29 @@
           return mix(u_pal2, u_pal3, s - 2.0);
         }
 
+        uint hashId(uint x) {
+          x ^= x >> 16u;
+          x *= 0x7feb352du;
+          x ^= x >> 15u;
+          x *= 0x846ca68bu;
+          return x ^ (x >> 16u);
+        }
+
+        float random01(uint seed) {
+          return float(hashId(seed) >> 8u) / 16777216.0;
+        }
+
         void main() {
-          float id = float(gl_VertexID) + 1.0;
-          // R2 low-discrepancy quasirandom sequence for uniform, non-grid coverage
-          vec2 baseUV = fract(vec2(id * 0.7548776662466927, id * 0.5698402909980532));
-          float h1 = fract(sin(id * 12.9898) * 43758.5453);
-          float h2 = fract(sin(id * 78.233) * 24634.6345);
-          float h3 = fract(sin(id * 37.719) * 19191.2314);
+          uint seed = uint(gl_VertexID);
+          vec2 baseUV = vec2(random01(seed), random01(seed ^ 0x40000000u));
+          float h1 = random01(seed ^ 0x9e3779b9u);
+          float h2 = random01(seed ^ 0x85ebca6bu);
+          float h3 = random01(seed ^ 0xc2b2ae35u);
 
           vec3 src = texture(u_orig, baseUV).rgb;
           float lum = dot(src, vec3(0.2126, 0.7152, 0.0722));
+          float sourceLum = lum;
+          lum = clamp((lum - u_levels.x) * u_levels.y, 0.0, 1.0);
           lum = (lum - 0.5) * u_contrast + 0.5 + u_bright;
           lum = clamp(lum, 0.0, 1.0);
           lum = pow(max(lum, 0.0001), 1.0 / max(u_gamma, 0.1));
@@ -1972,7 +1986,7 @@
           }
 
           // Probabilistic density curve: bright regions hold more sparks, dark edges thin organically
-          if (h3 > pow(lum, 0.55) * 1.15) {
+          if (h3 > 0.48 + 0.52 * sqrt(lum)) {
             gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
             gl_PointSize = 0.0;
             v_col = vec4(0.0);
@@ -1987,7 +2001,14 @@
             cos(u_time * 0.9 + baseUV.x * 9.0 + h2 * 6.28)
           ) * u_drift * 0.014;
 
-          vec2 uv = baseUV + jitter + driftOff;
+          // Preserve the source silhouette while a minority of sparks drift in flatter areas.
+          vec2 texel = 2.0 / u_res;
+          vec3 right = texture(u_orig, baseUV + vec2(texel.x, 0.0)).rgb;
+          vec3 down = texture(u_orig, baseUV + vec2(0.0, texel.y)).rgb;
+          float edge = max(length(src - right), length(src - down));
+          float loose = step(0.90, h2) * (1.0 - smoothstep(0.03, 0.19, edge));
+          float mobility = mix(0.025, 0.55, loose);
+          vec2 uv = baseUV + (jitter + driftOff) * mobility;
           if (u_melt == 1) {
             float sink = fract(u_time * (0.08 + h2 * 0.12) + h1) * (1.0 - lum * 0.55) * 0.18;
             uv.y += sink;
@@ -2009,10 +2030,10 @@
           } else {
             float gray = dot(col, vec3(0.2126, 0.7152, 0.0722));
             col = mix(vec3(gray), col, 1.0 + u_colBoost);
-            col = clamp(col * (0.78 + lum * 0.48), 0.0, 1.0);
+            col = clamp(col * clamp(lum / max(sourceLum, 0.001), 0.0, 2.0), 0.0, 1.0);
           }
 
-          float alpha = clamp((0.45 + lum * 0.55) * (0.75 + h1 * 0.25), 0.0, 1.0);
+          float alpha = clamp((0.84 + lum * 0.16) * (0.9 + h1 * 0.1), 0.0, 1.0);
           v_col = vec4(col, alpha);
         }
       `;
@@ -2025,7 +2046,7 @@
           vec2 c = gl_PointCoord - 0.5;
           float d = dot(c, c);
           if (d > 0.25) discard;
-          float soft = smoothstep(0.25, 0.02, d);
+          float soft = 1.0 - smoothstep(0.10, 0.25, d);
           outColor = vec4(v_col.rgb, v_col.a * soft);
         }
       `;
@@ -2278,6 +2299,7 @@
             clearBg: loc(glProg, 'u_clearBg'), flipWorkY: loc(glProg, 'u_flipWorkY'),
           };
           uPart = {
+            levels: loc(progParticle, 'u_levels'),
             orig: loc(progParticle, 'u_orig'), res: loc(progParticle, 'u_res'),
             time: loc(progParticle, 'u_time'), drift: loc(progParticle, 'u_drift'),
             splash: loc(progParticle, 'u_splash'), gather: loc(progParticle, 'u_gather'),
@@ -2393,6 +2415,29 @@
       // =========================================================================
       // 6. GPU STYLE RENDERERS (PARTICLE 524K, DRIFT, FILM)
       // =========================================================================
+      const levelsCanvas = document.createElement('canvas');
+      levelsCanvas.width = levelsCanvas.height = 48;
+      const levelsCtx = levelsCanvas.getContext('2d', { willReadFrequently: true });
+
+      function setParticleLevels() {
+        let black = 0, gain = 1;
+        if (st.autoLevels) {
+          levelsCtx.drawImage(srcFullCanvas, 0, 0, 48, 48);
+          const rgba = levelsCtx.getImageData(0, 0, 48, 48).data;
+          let low = 1, high = 0;
+          for (let i = 0; i < rgba.length; i += 4) {
+            const y = (0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2]) / 255;
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+          }
+          if (high - low > 0.05) {
+            black = low;
+            gain = Math.min(1.75, 1 / (high - low));
+          }
+        }
+        gl.uniform2f(uPart.levels, black, gain);
+      }
+
       function renderGpuStylePass(t) {
         const w = runtime.outW;
         const h = runtime.outH;
@@ -2428,6 +2473,7 @@
           }
 
           gl.useProgram(progParticle);
+          setParticleLevels();
           gl.bindVertexArray(vaoPart);
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -2631,7 +2677,11 @@
             if (l < hideThresh) continue;
             const p = idx * 4;
             const ang = (i * 2.39996) + animT * (0.4 + cfg.partDrift * 0.015);
-            const jit = (1 - gather * 0.88) * (isThumb ? 5 : 16) + splash * (isThumb ? 2 : 6);
+            const right = lums[sy * sampleW + Math.min(sx + 1, sampleW - 1)];
+            const down = lums[Math.min(sy + 1, sampleH - 1) * sampleW + sx];
+            const edge = Math.max(Math.abs(right - l), Math.abs(down - l));
+            const mobility = i % 10 === 0 && edge < 0.08 ? 0.55 : 0.025;
+            const jit = mobility * ((1 - gather * 0.88) * (isThumb ? 5 : 16) + splash * (isThumb ? 2 : 6));
             const px = u * w + Math.cos(ang) * jit * ((i % 7) / 7);
             const py = v * h + Math.sin(ang) * jit * ((i % 5) / 5) + (cfg.partMelt ? ((animT * 18 + i) % (h * 0.14)) : 0);
             ctx.fillStyle = resolveGlyphColor(cfg, imgData[p], imgData[p + 1], imgData[p + 2], l, inkRgb);
@@ -3806,8 +3856,8 @@
         runtime.recording = true;
 
         const aspect = prevOutW / prevOutH;
-        const targetH = runtime.exportRes;
-        const targetW = Math.round((targetH * aspect) / 2) * 2;
+        const targetW = aspect < 1 ? runtime.exportRes : Math.round(runtime.exportRes * aspect / 2) * 2;
+        const targetH = aspect < 1 ? Math.round(runtime.exportRes / aspect / 2) * 2 : runtime.exportRes;
         setOutputDimensions(targetW, targetH, Math.max(targetW, targetH));
 
         const stream = glCanvas.captureStream(30);
