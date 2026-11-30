@@ -2056,6 +2056,8 @@
         precision highp float;
         uniform sampler2D u_orig;
         uniform vec2 u_res;
+        uniform float u_columns;
+        uniform vec2 u_levels;
         uniform float u_time;
         uniform float u_amount;
         uniform float u_dist;
@@ -2097,18 +2099,24 @@
 
         vec3 toneColor(vec3 c, out float lum) {
           lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          float sourceLum = lum;
+          lum = clamp((lum - u_levels.x) * u_levels.y, 0.0, 1.0);
           lum = clamp((lum - 0.5) * u_contrast + 0.5 + u_bright, 0.0, 1.0);
           lum = pow(max(lum, 0.0001), 1.0 / max(u_gamma, 0.1));
           if (u_invert == 1) lum = 1.0 - lum;
           if (u_colMode == 0) return u_ink * lum;
           if (u_colMode == 2) return samplePalette(lum);
+          c *= min(3.0, lum / max(sourceLum, 0.001));
           float g = dot(c, vec3(0.2126, 0.7152, 0.0722));
           return clamp(mix(vec3(g), c, 1.0 + u_colBoost), 0.0, 1.0);
         }
 
         void main() {
-          float px = mix(5.5, 1.0, clamp((u_pxSize - 0.2) / 0.8, 0.0, 1.0));
-          vec2 pUV = floor(v_uv * u_res / px) * px / u_res;
+          float columns = clamp(u_columns, 1.0, u_res.x);
+          vec2 grid = vec2(columns, max(1.0, round(columns * u_res.y / u_res.x)));
+          vec2 cell = floor(v_uv * grid);
+          vec2 local = fract(v_uv * grid) - 0.5;
+          vec2 pUV = (cell + 0.5 + local * (1.0 - u_pxSize)) / grid;
           vec2 dir = vec2(cos(u_dirRad), sin(u_dirRad));
 
           vec3 baseSrc = texture(u_orig, pUV).rgb;
@@ -2312,6 +2320,7 @@
             pal3: loc(progParticle, 'u_pal3'), colBoost: loc(progParticle, 'u_colBoost'),
           };
           uDrift = {
+            columns: loc(progDrift, 'u_columns'), levels: loc(progDrift, 'u_levels'),
             orig: loc(progDrift, 'u_orig'), res: loc(progDrift, 'u_res'),
             time: loc(progDrift, 'u_time'), amount: loc(progDrift, 'u_amount'),
             dist: loc(progDrift, 'u_dist'), dirRad: loc(progDrift, 'u_dirRad'),
@@ -2419,7 +2428,7 @@
       levelsCanvas.width = levelsCanvas.height = 48;
       const levelsCtx = levelsCanvas.getContext('2d', { willReadFrequently: true });
 
-      function setParticleLevels() {
+      function setGpuLevels(location) {
         let black = 0, gain = 1;
         if (st.autoLevels) {
           levelsCtx.drawImage(srcFullCanvas, 0, 0, 48, 48);
@@ -2435,7 +2444,7 @@
             gain = Math.min(1.75, 1 / (high - low));
           }
         }
-        gl.uniform2f(uPart.levels, black, gain);
+        gl.uniform2f(location, black, gain);
       }
 
       function renderGpuStylePass(t) {
@@ -2473,7 +2482,7 @@
           }
 
           gl.useProgram(progParticle);
-          setParticleLevels();
+          setGpuLevels(uPart.levels);
           gl.bindVertexArray(vaoPart);
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -2508,6 +2517,8 @@
           gl.bindVertexArray(vaoQuad);
           gl.uniform1i(uDrift.orig, 0);
           gl.uniform2f(uDrift.res, w, h);
+          gl.uniform1f(uDrift.columns, st.detail);
+          setGpuLevels(uDrift.levels);
           gl.uniform1f(uDrift.time, st.animate ? t : 0.0);
           gl.uniform1f(uDrift.amount, st.driftAmount / 100);
           gl.uniform1f(uDrift.dist, st.driftDist / 100);
@@ -2830,17 +2841,27 @@
               const by = y * cellH + gap * 0.5;
               const bw = Math.max(1, cellW - gap);
               const bh = Math.max(1, cellH - gap);
-              ctx.fillStyle = col;
+              ctx.fillStyle = cfg.glyphColMode === 'mono'
+                ? 'rgb(' + inkRgb.map(channel => Math.round(channel * l)).join(',') + ')'
+                : col;
               ctx.fillRect(bx, by, bw, bh);
 
               const ch = ramp[Math.min(ramp.length - 1, Math.floor(l * ramp.length))];
               if (ch !== ' ') {
                 const hRnd = ((x * 73856093) ^ (y * 19349663)) & 255;
-                if (cfg.letterColour === 'white') ctx.fillStyle = '#ffffff';
-                else if (cfg.letterColour === 'black') ctx.fillStyle = '#09090c';
-                else if (hRnd < (cfg.oppositeLetters * 0.25)) ctx.fillStyle = l > 0.5 ? '#ffffff' : '#09090c';
-                else if (hRnd < (cfg.colouredLetters * 0.35)) ctx.fillStyle = l > 0.52 ? '#09090c' : '#ffffff';
-                else ctx.fillStyle = l > 0.52 ? 'rgba(9,9,12,0.88)' : 'rgba(255,255,255,0.92)';
+                const white = cfg.letterColour === 'white' || (cfg.letterColour === 'auto' && l <= 0.52);
+                const colourLimit = cfg.colouredLetters * 0.30;
+                const oppositeLimit = cfg.oppositeLetters * 0.22;
+                if (hRnd < colourLimit) {
+                  // Sample the source for accents even when the tile itself is monochrome.
+                  const tint = [imgData[p], imgData[p + 1], imgData[p + 2]];
+                  const accent = tint.map(channel => Math.round(l > 0.55 ? channel * 0.5 : 75 + channel * 0.7));
+                  ctx.fillStyle = 'rgb(' + accent.join(',') + ')';
+                } else if (hRnd >= 256 - oppositeLimit) {
+                  ctx.fillStyle = white ? '#09090c' : '#ffffff';
+                } else {
+                  ctx.fillStyle = white ? '#ffffff' : '#09090c';
+                }
                 ctx.fillText(ch, bx + bw * 0.5, by + bh * 0.54);
               }
             }
