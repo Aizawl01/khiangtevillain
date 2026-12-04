@@ -6,7 +6,7 @@
 <main><small>Aizawl / Live music lab</small><h1>SONIC <em>CODE.</em></h1><p>Play a loop, change a note and hear your edit on the next bar.</p>
 <label for="track">Performance </label><select id="track"><option value="hills">01 · Kan Zo Tlangram Nuam</option><option value="city">02 · Cyberpunk</option></select>
 <div class="deck"><section class="panel" id="stage"><div class="row"><small id="engine">Starting pattern engine</small><button id="full">Fullscreen</button></div><h2 id="title"></h2><p id="desc"></p><canvas id="scope" aria-label="Live audio waveform over layered mountain or city contours"></canvas><div id="notes" aria-label="Playing notes"></div><div class="row"><button id="play">Play</button><button id="stop">Stop</button><output id="beat">Ready</output></div><div class="sliders"><label>Tempo <output id="tempo"></output><input id="bpm" type="range" min="55" max="180"></label><label>Volume <output id="level">55%</output><input id="vol" type="range" min="0" max="100" value="55"></label></div></section>
-<section class="panel"><div class="row"><small>Strudel / Pattern editor</small><button id="reset">Reset</button></div><textarea id="code" aria-label="Editable Strudel pattern" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button id="apply">Apply remix</button><button id="copy">Copy code</button><button id="save">Save .js</button></div><p role="status" id="status">Edit the notes, then apply your remix.</p><details><summary>How to play and edit</summary><p>Each quoted group in brackets is one bar. Use notes such as c4, eb4 or f#3, and ~ for a rest. Each bar divides evenly. Try changing the first note, then press Ctrl/⌘ + Enter.</p><p>This editor supports a limited Strudel format with four bars per voice, up to six voices, sine, triangle, square or sawtooth, and gain from 0 to 1. It does not run arbitrary JavaScript. Copy the pattern into the full Strudel editor for other functions. The synth tone may differ there.</p></details></section></div>
+<section class="panel"><div class="row"><small>Strudel / Pattern editor</small><button id="reset">Reset</button></div><textarea id="code" aria-label="Editable Strudel pattern" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button id="apply">Apply remix</button><button id="copy">Copy code</button><button id="save">Save .js</button></div><p role="status" id="status">Edit the notes, then apply your remix.</p><details><summary>How to play and edit</summary><p>Each quoted group in brackets is one bar. Use notes such as c4, eb4 or f#3, and ~ for a rest. Each bar divides evenly. Try changing the first note, then press Ctrl/⌘ + Enter.</p><p>Strudel Mini supplies note timing when available. A local sequencer keeps the same four-bar format playable offline after loading. This editor supports a limited Strudel format with four bars per voice, up to six voices, sine, triangle, square or sawtooth, and gain from 0 to 1. It does not run arbitrary JavaScript. Copy the pattern into the full Strudel editor for other functions. The synth tone may differ there.</p></details></section></div>
 <p>Kan Zo Tlangram Nuam is a short, approximate instrumental arrangement based on the 8-bit reference. Cyberpunk is an original synth loop. Both play locally after the page loads.</p></main>
 <footer><a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel editor ↗</a><a href="https://codeberg.org/uzu/strudel" target="_blank" rel="noopener">Strudel source · AGPL-3.0</a><a href="https://github.com/Aizawl01/khiangtevillain/blob/main/sonic-code/index.html">Page source ↗</a></footer>
 <script>
@@ -40,9 +40,9 @@ function parse(code){
  if(notes.length>32||notes.some(n=>! /^(~|[a-g][b#]?[1-6])$/.test(n)))throw Error('Use up to 32 notes per bar, such as db4, f#3 or ~.');
  let hits=notes.flatMap((n,j)=>n==='~'?[]:[{n,t:j/notes.length,d:1/notes.length}]);
  if(strudel){
- const h=(window.note || window.strudel.note)(notes.join(' ')).queryArc(0,1).filter(x=>x.hasOnset());
+ const h=strudel(notes.join(' ')).queryArc(0,1).filter(x=>x.hasOnset());
  if(h.length!==hits.length)throw Error('Unexpected pattern length.');
- hits=h.map((x,j)=>({n:hits[j].n,t:Number(x.whole.begin),d:Number(x.whole.end)-Number(x.whole.begin)}));
+ hits=h.map((x,j)=>({n:String(x.value),t:Number(x.whole.begin),d:Number(x.whole.end)-Number(x.whole.begin)}));
  if(hits.some(x=>!Number.isFinite(x.t+x.d)))throw Error('Invalid pattern timing.');
  }
  return hits.map(x=>({...x,w:m[2],g:+m[3]}));
@@ -80,8 +80,21 @@ $('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch{$('status').textContent='Fullscreen is unavailable in this browser.'}};
 document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';draw()};window.addEventListener('resize',draw);window.addEventListener('pagehide',stop);
 select();
-const lib=document.createElement('script');lib.src='https://unpkg.com/@strudel/web@1.0.3';
+
 function fallback(){strudel=false;$('engine').textContent='Local sequencer · Strudel export'}
-lib.onerror=fallback;lib.onload=async()=>{try{await (window.initStrudel || window.strudel.initStrudel)();strudel=true;parse(source(tracks.hills));$('engine').textContent='Strudel patterns · Web Audio';apply()}catch(e){console.warn('Strudel unavailable',e.message);fallback()}};document.head.append(lib);
+async function loadPatterns(){
+ for(const url of ['https://esm.sh/@strudel/mini@1.2.6?bundle','https://cdn.jsdelivr.net/npm/@strudel/mini@1.2.6/+esm']){
+  try{
+   const mod=await import(url);strudel=mod.mini;
+   const test=parse(source(tracks.hills));
+   if(test[0][0][0].n!=='db4')throw Error('Unexpected note encoding');
+   $('engine').textContent='Strudel Mini · Web Audio';
+   if(!playing&&!paused)apply();else {try{active=parse($('code').value)}catch{}}
+   return;
+  }catch(e){strudel=false;console.warn('Pattern module unavailable',e.message)}
+ }
+ fallback();
+}
+loadPatterns();
 })();
 </script></body></html>
