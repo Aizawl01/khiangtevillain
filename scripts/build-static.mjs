@@ -13,5 +13,6 @@ for(const asset of ['character.webp','portrait.webp','brand.webp','brand-film.mp
 for(const folder of ['prompt-packs','python-code','game','cloud','ascii-studio'])copy(folder);
 for(const version of ['lab','lab-v3','lab-v4','lab-v5','lab-v6','lab-v7','lab-v8','lab-v9','lab-v10','lab-v11','lab-v12','lab-v13','lab-v14'])copy('lab',version);
 copy('removespark.html');
+copy('sonic-code');
 console.log(`Built ${output}`);
 
