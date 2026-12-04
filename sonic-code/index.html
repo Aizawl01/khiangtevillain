@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080914"><title>Sonic Code • KhiangteVillain AI</title><meta name="description" content="Play and remix a Mizo melody or a cyberpunk synth loop in a live Strudel pattern editor."><link rel="icon" href="../favicon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1160px,92%);background:#080914;color:#edece5;font:16px/1.55 'Space Grotesk',sans-serif;--a:#4feaff;--p:#ff3eab;--l:#303041}a{color:inherit}nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,footer{padding:20px 0;border-bottom:1px solid var(--l);font:13px 'DM Mono',monospace}nav a{text-decoration:none}.logo{font:bold 26px monospace;letter-spacing:-2px}b,small,output{color:var(--a)}h1{font-size:clamp(46px,8vw,102px);letter-spacing:-.075em;line-height:1;margin:10px 0}em{font-style:normal;color:var(--p)}small{font:12px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.09em}main{padding:42px 0}p,details,footer{color:#bbbcca}button,select{background:#161625;color:inherit;border:1px solid #47475e;border-radius:28px;padding:11px 17px;font:600 14px 'Space Grotesk',sans-serif;cursor:pointer}button:hover,select:hover{border-color:var(--a)}:focus-visible{outline:3px solid var(--p);outline-offset:3px}#play{background:var(--a);color:#080914;border:0;min-width:94px}#apply{color:var(--p)}.deck{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}.panel{background:#10111e;border:1px solid var(--l);border-radius:20px;padding:20px;min-width:0}canvas{display:block;width:100%;height:240px;border-radius:12px;background:#080914;margin:16px 0}h2{margin:8px 0;letter-spacing:-.04em}input{accent-color:var(--a);width:100%}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:16px}textarea,code{font:14px/1.65 'DM Mono',monospace}textarea{display:block;width:100%;height:270px;padding:15px;color:#cbf9ff;background:#070811;border:1px solid var(--l);border-radius:10px;margin:15px 0;resize:vertical}#notes{min-height:36px;display:flex;gap:6px;flex-wrap:wrap}mark{background:#4feaff;color:#080914;padding:3px 9px;border-radius:5px;font:14px monospace}summary{cursor:pointer}#status{min-height:24px}#stage:fullscreen{background:#080914;overflow:auto;padding:5vw}#stage:fullscreen canvas{height:52vh}footer{margin-bottom:20px} @media(max-width:800px){.deck{grid-template-columns:1fr}main{padding:26px 0}.panel{padding:15px}canvas{height:185px}textarea{font-size:16px}.row{gap:8px}}
+</style></head><body><nav><a class="logo" href="../">KV<b>///</b></a><a href="../#tools">← Creator Lab</a></nav>
+<main><small>Aizawl / Live music lab</small><h1>SONIC <em>CODE.</em></h1><p>Play a loop, change a note and hear your edit on the next bar.</p>
+<label for="track">Performance </label><select id="track"><option value="hills">01 · Kan Zo Tlangram Nuam</option><option value="city">02 · Cyberpunk</option></select>
+<div class="deck"><section class="panel" id="stage"><div class="row"><small id="engine">Starting pattern engine</small><button id="full">Fullscreen</button></div><h2 id="title"></h2><p id="desc"></p><canvas id="scope" aria-label="Live audio waveform over layered mountain or city contours"></canvas><div id="notes" aria-label="Playing notes"></div><div class="row"><button id="play">Play</button><button id="stop">Stop</button><output id="beat">Ready</output></div><div class="sliders"><label>Tempo <output id="tempo"></output><input id="bpm" type="range" min="55" max="180"></label><label>Volume <output id="level">55%</output><input id="vol" type="range" min="0" max="100" value="55"></label></div></section>
+<section class="panel"><div class="row"><small>Strudel / Pattern editor</small><button id="reset">Reset</button></div><textarea id="code" aria-label="Editable Strudel pattern" spellcheck="false" autocapitalize="off"></textarea><div class="row"><button id="apply">Apply remix</button><button id="copy">Copy code</button><button id="save">Save .js</button></div><p role="status" id="status">Edit the notes, then apply your remix.</p><details><summary>How to play and edit</summary><p>Each quoted group in brackets is one bar. Use notes such as c4, eb4 or f#3, and ~ for a rest. Each bar divides evenly. Try changing the first note, then press Ctrl/⌘ + Enter.</p><p>This editor supports a limited Strudel format with four bars per voice, up to six voices, sine, triangle, square or sawtooth, and gain from 0 to 1. It does not run arbitrary JavaScript. Copy the pattern into the full Strudel editor for other functions. The synth tone may differ there.</p></details></section></div>
+<p>Kan Zo Tlangram Nuam is a short, approximate instrumental arrangement based on the 8-bit reference. Cyberpunk is an original synth loop. Both play locally after the page loads.</p></main>
+<footer><a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel editor ↗</a><a href="https://codeberg.org/uzu/strudel" target="_blank" rel="noopener">Strudel source · AGPL-3.0</a><a href="https://github.com/Aizawl01/khiangtevillain/blob/main/sonic-code/index.html">Page source ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const tracks={
+ hills:{title:'Kan Zo Tlangram Nuam',desc:'A short Mizo melody in four bars, with a soft triangle lead and a low pulse.',bpm:72,lines:[
+ ['db4 f4 ab4 ab4 ab4 f4 eb4 db4','f4 gb4 bb4 bb4 bb4 bb4 ab4 f4','ab4 ab4 ab4 f4 eb4 db4 eb4 ab4','eb5 c5 bb4 ab4 f4 eb4 db4 ~','triangle',.48],
+ ['db3 ab2','gb2 db3','db3 ab2','ab2 db3','sine',.38],
+ ['f3 ~ ab3 ~','bb3 ~ db4 ~','f3 ~ ab3 ~','c4 ~ f3 ~','sine',.16]]},
+ city:{title:'Cyberpunk',desc:'A pulsing bass, clipped arpeggios and a high answering line.',bpm:116,lines:[
+ ['e2 e2 ~ e2 g2 e2 ~ b1','c2 c2 ~ c2 g2 c2 ~ d2','a1 a1 ~ a1 e2 a1 ~ c2','b1 b1 ~ b1 d2 b1 ~ d2','sawtooth',.24],
+ ['e4 b4 g4 b4 e5 b4 g4 b4','e4 g4 c5 g4 e5 c5 g4 e4','a3 e4 a4 c5 e5 c5 a4 e4','b3 d4 f#4 b4 d5 b4 f#4 d4','triangle',.28],
+ ['~ e5 ~ g5','~ b4 ~ e5','~ c5 ~ a4','~ f#4 g4 d4','square',.09],
+ ['e1 e1 e1 e1','c1 c1 c1 c1','a1 a1 a1 a1','b1 b1 b1 b1','sine',.42]]}
+};
+const drafts={};let key='hills',ctx,master,analyser,bus,timer,playing=false,paused=false,bar=0,next=0,events=[],bars=[],active=[],strudel=false,serial=0,pausedAt=0;
+function source(t){return 'stack(\n'+t.lines.map(v=>'  note("'+v.slice(0,4).map(x=>'['+x+']').join(' ')+'")\n    .s("'+v[4]+'").gain('+v[5]+').slow(4)').join(',\n')+'\n)'}
+function select(){stop();key=$('track').value;const t=tracks[key];$('title').textContent=t.title;$('desc').textContent=t.desc;$('code').value=drafts[key]?.code??source(t);$('bpm').value=drafts[key]?.bpm??t.bpm;tempo();apply();draw()}
+function tempo(){$('tempo').textContent=$('bpm').value+' BPM'}
+function parse(code){
+ const body=code.trim().match(/^stack\(([\s\S]*)\)$/);if(!body)throw Error('Keep the outer stack(…) wrapper.');
+ const rows=body[1].split(',').map(x=>x.trim());if(rows.length>6)throw Error('Use up to six voices.');
+ return rows.map((row,i)=>{
+ const m=row.match(/^note\("([^"]+)"\)\s*\.s\("(sine|triangle|square|sawtooth)"\)\.gain\((\d*\.?\d+)\)\.slow\(4\)$/);
+ if(!m||+m[3]>1)throw Error('Check the syntax or gain of voice '+(i+1)+'.');
+ const groups=m[1].match(/\[[^\[\]]+\]/g);
+ if(!groups||groups.length!==4||groups.join(' ')!==m[1].trim().replace(/\]\s*\[/g,'] ['))throw Error('Use four bracketed bars in voice '+(i+1)+'.');
+ return groups.map(g=>{
+ const notes=g.slice(1,-1).trim().split(/\s+/);
+ if(notes.length>32||notes.some(n=>! /^(~|[a-g][b#]?[1-6])$/.test(n)))throw Error('Use up to 32 notes per bar, such as db4, f#3 or ~.');
+ let hits=notes.flatMap((n,j)=>n==='~'?[]:[{n,t:j/notes.length,d:1/notes.length}]);
+ if(strudel){
+ const h=window.note(notes.join(' ')).queryArc(0,1).filter(x=>x.hasOnset());
+ if(h.length!==hits.length)throw Error('Unexpected pattern length.');
+ hits=h.map((x,j)=>({n:hits[j].n,t:Number(x.whole.begin),d:Number(x.whole.end)-Number(x.whole.begin)}));
+ if(hits.some(x=>!Number.isFinite(x.t+x.d)))throw Error('Invalid pattern timing.');
+ }
+ return hits.map(x=>({...x,w:m[2],g:+m[3]}));
+ });
+ });
+}
+function apply(){try{active=parse($('code').value);$('status').textContent=playing?'Remix queued for the next bar.':'Pattern ready. Press Play.';return true}catch(e){$('status').textContent=e.message;return false}}
+function hz(n){return 440*Math.pow(2,(12*(+n.at(-1)+1)+({c:0,d:2,e:4,f:5,g:7,a:9,b:11})[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)-69)/12)}
+function voice(x,t,d){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type=x.w;o.frequency.value=hz(x.n);f.frequency.value=key==='city'?1250:3200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x.g*.55,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d*1.35));o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+d*1.4+.05);events.push({n:x.n,t,end:t+d})}
+function schedule(){if(!playing)return;while(next<ctx.currentTime+.10){const d=240/+$('bpm').value;bars.push({t:next,d,bar});for(const row of active)for(const x of row[bar])voice(x,next+x.t*d,x.d*d);next+=d;bar=(bar+1)%4}}
+function stop(){serial++;clearInterval(timer);bus?.disconnect();bus=null;playing=paused=false;bar=0;events=[];bars=[];$('play').textContent='Play';$('beat').textContent='Ready';$('notes').replaceChildren();draw()}
+async function play(){
+ if(playing){await ctx.suspend();playing=false;paused=true;clearInterval(timer);$('play').textContent='Resume';return}
+ if(!apply())return;
+ if(!ctx){ctx=new AudioContext();master=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=2048;master.connect(analyser).connect(ctx.destination);volume()}
+ const id=++serial;await ctx.resume();if(id!==serial)return;
+ if(!paused){bus=ctx.createGain();bus.connect(master);next=ctx.currentTime+.05}
+ paused=false;playing=true;$('play').textContent='Pause';schedule();timer=setInterval(schedule,30);animate(id)
+}
+function volume(){$('level').textContent=$('vol').value+'%';if(master)master.gain.setTargetAtTime(+$('vol').value/100,ctx.currentTime,.02)}
+const canvas=$('scope'),g=canvas.getContext('2d'),wave=new Uint8Array(2048);
+function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2}g.setTransform(2,0,0,2,0,0);g.fillStyle='#080914';g.fillRect(0,0,w,h);wave.fill(128);if(playing)analyser.getByteTimeDomainData(wave);
+ const city=key==='city',time=playing?ctx.currentTime:0;
+ g.fillStyle=city?'#ff3eab':'#ff967f';g.beginPath();g.arc(w*.69,h*.32,h*.16,0,7);g.fill();
+ for(let j=0;j<22;j++){g.beginPath();for(let x=0;x<=w;x+=2){const u=x/w,k=city?Math.floor(u*28):u*8+j*.06;const y=h*(.45+j*.027+.07*Math.sin(k*2+j*.09)+.055*Math.cos(k*3.7)+.03*Math.sin(k*7+time*.22));g.lineTo(x,y)}g.strokeStyle='hsla('+(city?320-j*6:195+j*3)+',90%,67%,.82)';g.stroke();g.lineTo(w,h);g.lineTo(0,h);g.fillStyle='#090b1d';g.fill()}
+ g.beginPath();for(let x=0;x<w;x++){g.lineTo(x,h*.72+(wave[Math.floor(x/w*2048)]-128)*h/185)}g.strokeStyle='#58f6ff';g.lineWidth=1.6;g.stroke()}
+function animate(id){if(!playing||id!==serial)return;const t=ctx.currentTime;events=events.filter(x=>x.end>t);while(bars.length>1&&bars[1].t<=t)bars.shift();const b=bars[0];if(b){const beat=Math.min(4,Math.max(1,1+Math.floor((t-b.t)*4/b.d)));$('beat').textContent='Bar '+(b.bar+1)+'/4 · Beat '+beat;const notes=events.filter(x=>x.t<=t).map(x=>x.n);if($('notes').textContent!==notes.join(''))$('notes').replaceChildren(...notes.map(n=>{const m=document.createElement('mark');m.textContent=n;return m}))}draw();requestAnimationFrame(()=>animate(id))}
+$('track').onchange=select;$('play').onclick=()=>play().catch(e=>$('status').textContent=e.message);$('stop').onclick=stop;$('apply').onclick=apply;$('vol').oninput=volume;
+function remember(){drafts[key]={code:$('code').value,bpm:$('bpm').value}}
+$('code').oninput=remember;$('bpm').oninput=()=>{tempo();remember()};$('reset').onclick=()=>{delete drafts[key];select()};
+$('code').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply()}};
+function exportCode(){return 'setcps('+ $('bpm').value +'/240)\n'+$('code').value}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exportCode());$('status').textContent='Copied pattern and tempo.'}catch{$('code').select();$('status').textContent='Copy the selected pattern manually.'}};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportCode()],{type:'text/plain'}));a.download=key+'-strudel.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen()}catch{$('status').textContent='Fullscreen is unavailable in this browser.'}};
+document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';draw()};window.addEventListener('resize',draw);window.addEventListener('pagehide',stop);
+select();
+const lib=document.createElement('script');lib.src='https://unpkg.com/@strudel/web@1.0.3';
+function fallback(){strudel=false;$('engine').textContent='Local sequencer · Strudel export'}
+lib.onerror=fallback;lib.onload=async()=>{try{await window.initStrudel();strudel=true;parse(source(tracks.hills));$('engine').textContent='Strudel patterns · Web Audio';apply()}catch{fallback()}};document.head.append(lib);
+</script></body></html>
