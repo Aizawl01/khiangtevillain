@@ -2,39 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="description" content="Make a private, interactive particle portrait in your browser with KhiangteVillain AI.">
   <meta name="theme-color" content="#080914">
   <title>Signal Cloud — KhiangteVillain AI</title>
   <link rel="stylesheet" href="cloud.css?v=1">
   <link rel="stylesheet" href="fallback.css?v=1">
-</head>
+<style>
+:root{--acid:var(--cyan)}.bar{height:64px}.bar a{display:inline-flex;align-items:center;min-height:44px}
+.intro{display:grid;grid-template-columns:1fr minmax(240px,390px);align-items:end;gap:10px 30px;padding:30px 0}.intro .eyebrow{grid-column:1/-1}.intro h1{font-size:clamp(42px,6.3vw,88px);line-height:.95;letter-spacing:-.08em;margin:0}.intro>p:last-child{font-size:16px}
+.experience{grid-template-columns:minmax(0,1fr) clamp(310px,30vw,365px);align-items:stretch}.stage{min-height:0;min-width:0}.webgl canvas{display:block;width:100%;height:100%}.controls{min-width:0;padding:18px}.control-title{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:13px}.control-title>*{min-width:0}.control-title p,.control-title small,.upload{grid-column:1/-1;margin:0}.control-title button,.control-title small{margin:0}.upload,button{border-radius:12px;min-height:44px;font-weight:700}.upload{display:grid;place-items:center;background:var(--cyan);color:var(--ink);font:700 13px monospace}.control-group{padding:12px 0 0}.control-group label{font-size:12px}input[type=range]{display:block;margin:0;height:36px;cursor:pointer}.buttons{grid-template-columns:1fr 1fr;margin-top:12px}.buttons button{padding:9px 5px}.buttons .accent{background:transparent;color:var(--cyan);border-color:var(--cyan)}.buttons #save-image,.buttons #save-video{grid-column:1/-1}.buttons #save-video{background:var(--pink);color:#080914;border-color:var(--pink);font-size:14px;min-height:49px}.buttons #save-video:hover{background:#ff80c3}button:disabled{opacity:.55;cursor:default}
+#render-panel{margin-top:14px;color:#c9cfde;font:12px/1.5 monospace}.render-row{display:flex;gap:8px;justify-content:space-between}#render-percent,#render-download{color:var(--cyan)}#render-download:not([hidden]){display:inline-block;padding:12px 0}#render-cancel{width:100%;background:none;color:var(--paper);border:1px solid var(--line);margin-top:8px}
+progress{width:100%;display:block;height:10px;overflow:hidden;border:0;border-radius:12px;margin-top:8px;background:#272b40;accent-color:var(--cyan)}progress::-webkit-progress-bar{background:#272b40}progress::-webkit-progress-value{background:linear-gradient(90deg,#ff3e9d,#9491ff,#4feaff);transition:width .12s linear}progress::-moz-progress-bar{background:linear-gradient(90deg,#ff3e9d,#4feaff)}
+.privacy{margin-top:14px!important;padding-top:12px}.hud-top{background:linear-gradient(#05060ddd,transparent)}#status{text-align:right;overflow-wrap:anywhere;max-width:65%}.hud{line-height:1.4}.starter{display:none}.upload-preview{pointer-events:none;width:52px;height:68px;object-fit:contain;background:#080914}.notes{margin:32px 0}.notes strong{font-size:15px}.upload:focus-within,:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media(max-width:780px){.bar{height:56px}.intro{display:block;padding:18px 0}.intro h1{font-size:clamp(32px,9.7vw,63px);margin:9px 0}.intro>p:last-child{font-size:14px}.experience{grid-template-columns:minmax(0,1fr)}.stage{height:clamp(265px,44svh,470px);min-height:0}.webgl{touch-action:pan-y}.controls{padding:15px}.hud{font-size:9px;padding:10px;letter-spacing:0}.hud-bottom{font-size:clamp(8px,2.3vw,10px)}.upload-preview{bottom:35px;width:38px;height:50px}.control-group input{height:44px}.notes{display:none}footer{margin-top:25px;padding-bottom:max(30px,env(safe-area-inset-bottom))}}
+@media(min-width:650px) and (max-height:520px){.experience{grid-template-columns:minmax(0,1fr) 300px}.stage,.controls{height:85svh;min-height:270px}.controls{overflow:auto;border-left:1px solid var(--line)}.intro{padding:12px 0}.intro h1{font-size:35px}.intro>p:last-child,.eyebrow{display:none}.webgl{touch-action:pan-y}}
+@media(prefers-reduced-motion:reduce){.webgl{display:block}.fallback[hidden]{display:none!important}progress::-webkit-progress-value{transition:none}}
+</style></head>
 <body>
   <a class="skip" href="#controls">Skip to controls</a>
   <header class="bar"><a class="logo" href="../" aria-label="Return to KhiangteVillain AI">KV<span>///</span></a><p>SIGNAL CLOUD / LOCAL MODE</p><a href="../">EXIT ↗</a></header>
   <main>
-    <section class="intro"><p class="eyebrow">MAKE YOUR OWN / NO LOGIN</p><h1>SIGNAL<br><em>CLOUD.</em></h1><p>Turn one image into a living field of light. Everything happens on your device—your photo is never uploaded.</p></section>
+    <section class="intro"><p class="eyebrow">MAKE YOUR OWN / NO LOGIN</p><h1>SIGNAL <em>CLOUD.</em></h1><p>Turn a photo into a 3D particle portrait. Rotate it, adjust the depth and render a six-second animation.</p></section>
     <section class="experience" aria-label="Signal Cloud creator">
       <div id="stage" class="stage">
         <div class="hud hud-top"><span id="point-count">— POINTS</span><span id="status">OFFICIAL SIGNAL LOADED</span></div>
         <div id="webgl" class="webgl" role="img" aria-label="Interactive 3D particle cloud. Drag to turn it, scroll or pinch to zoom, and tap to send a particle burst."></div>
         <div id="starter" class="starter"><span>OFFICIAL EXAMPLE</span><strong>THIS IMAGE IS MADE OF LIGHT POINTS.</strong><p>Upload your own image, then enable AI depth when you want the 3D version.</p></div>
         <img id="upload-preview" class="upload-preview" alt="Your selected image preview" hidden>
-        <div class="hud hud-bottom"><span>DRAG / TURN</span><span>SCROLL / ZOOM</span><span>TAP / BURST</span></div>
-        <div id="fallback" class="fallback" hidden><img src="../assets/character.webp" alt="Official KhiangteVillain artwork"><p>3D mode is unavailable on this browser. Your image can still remain private here.</p></div>
+        <div class="hud hud-bottom"><span>DRAG / TURN</span><span>PINCH OR SCROLL / ZOOM</span><span>TAP / BURST</span></div>
+        <div id="fallback" class="fallback" hidden><img src="../assets/character.webp" alt="Official KhiangteVillain artwork"><p>3D rendering is unavailable. Try a browser with WebGL enabled.</p></div>
       </div>
       <aside id="controls" class="controls">
-        <div class="control-title"><p>01 / IMAGE</p><label class="upload" for="image-input">DROP OR CHOOSE IMAGE<input id="image-input" type="file" accept="image/*"></label><button id="official" type="button">USE VILLAIN ART</button><button id="depth-ai" type="button">ENABLE AI DEPTH</button><small>Image file · 25 MB max · processed locally</small></div>
+        <div class="control-title"><p>01 / IMAGE</p><label class="upload" for="image-input">CHOOSE IMAGE<input id="image-input" type="file" accept="image/*"></label><button id="official" type="button">USE VILLAIN ART</button><button id="depth-ai" type="button">ENABLE AI DEPTH</button><small>Image file · 25 MB max · processed locally</small></div>
         <div class="control-group"><label for="depth">DEPTH <output id="depth-out">58</output></label><input id="depth" type="range" min="10" max="100" value="58"></div>
         <div class="control-group"><label for="spread">SCATTER <output id="spread-out">0</output></label><input id="spread" type="range" min="0" max="60" value="0"></div>
         <div class="control-group"><label for="density">DENSITY <output id="density-out">HIGH</output></label><input id="density" type="range" min="0" max="2" value="1" step="1"></div>
-        <div class="buttons"><button id="burst" class="accent" type="button">SEND SIGNAL ↗</button><button id="reset" type="button">RESET VIEW</button><button id="save-image" type="button">SAVE PNG</button><button id="save-video" type="button">RECORD 6S</button></div>
+        <div class="buttons"><button id="burst" class="accent" type="button">SEND SIGNAL ↗</button><button id="reset" type="button">RESET VIEW</button><button id="save-image" type="button">SAVE PNG</button><button id="save-video" type="button">RENDER &amp; DOWNLOAD</button></div>
+        <div id="render-panel"><div class="render-row"><span id="render-status" role="status">6-second video · Local render</span><output id="render-percent"></output></div>
+        <progress id="render-progress" aria-label="Video render progress" value="0" max="100"></progress>
+        <a id="render-download" hidden>Download again</a><button id="render-cancel" hidden>Cancel render</button></div>
         <p class="privacy">PRIVATE BY DESIGN<br><span>The image is read in this browser tab only. Reload or leave the page and it is gone.</span></p>
       </aside>
     </section>
     <section class="notes"><div><span>ONE IMAGE</span><strong>YOUR FACE. YOUR ART. YOUR SIGNAL.</strong></div><div><span>YOUR HANDS</span><strong>ROTATE, ZOOM, SCATTER, BURST.</strong></div><div><span>NO CLOUD</span><strong>NO ACCOUNT. NO IMAGE STORAGE.</strong></div></section>
   </main>
   <footer>© 2026 KHIANGTEVILLAIN AI · BUILT FOR THE WEIRD FUTURE</footer>
-  <script type="module" src="cloud.js?v=5"></script>
+  <script type="module" src="cloud.js?v=render-7"></script>
 </body>
 </html>
