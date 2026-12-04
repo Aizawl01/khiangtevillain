@@ -10,6 +10,7 @@
 <p>Kan Zo Tlangram Nuam is a short, approximate instrumental arrangement based on the 8-bit reference. Cyberpunk is an original synth loop. Both play locally after the page loads.</p></main>
 <footer><a href="https://strudel.cc/" target="_blank" rel="noopener">Strudel editor ↗</a><a href="https://codeberg.org/uzu/strudel" target="_blank" rel="noopener">Strudel source · AGPL-3.0</a><a href="https://github.com/Aizawl01/khiangtevillain/blob/main/sonic-code/index.html">Page source ↗</a></footer>
 <script>
+(()=>{
 const $=id=>document.getElementById(id);
 const tracks={
  hills:{title:'Kan Zo Tlangram Nuam',desc:'A short Mizo melody in four bars, with a soft triangle lead and a low pulse.',bpm:72,lines:[
@@ -39,7 +40,7 @@ function parse(code){
  if(notes.length>32||notes.some(n=>! /^(~|[a-g][b#]?[1-6])$/.test(n)))throw Error('Use up to 32 notes per bar, such as db4, f#3 or ~.');
  let hits=notes.flatMap((n,j)=>n==='~'?[]:[{n,t:j/notes.length,d:1/notes.length}]);
  if(strudel){
- const h=window.note(notes.join(' ')).queryArc(0,1).filter(x=>x.hasOnset());
+ const h=(window.note || window.strudel.note)(notes.join(' ')).queryArc(0,1).filter(x=>x.hasOnset());
  if(h.length!==hits.length)throw Error('Unexpected pattern length.');
  hits=h.map((x,j)=>({n:hits[j].n,t:Number(x.whole.begin),d:Number(x.whole.end)-Number(x.whole.begin)}));
  if(hits.some(x=>!Number.isFinite(x.t+x.d)))throw Error('Invalid pattern timing.');
@@ -52,14 +53,14 @@ function apply(){try{active=parse($('code').value);$('status').textContent=playi
 function hz(n){return 440*Math.pow(2,(12*(+n.at(-1)+1)+({c:0,d:2,e:4,f:5,g:7,a:9,b:11})[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)-69)/12)}
 function voice(x,t,d){const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type=x.w;o.frequency.value=hz(x.n);f.frequency.value=key==='city'?1250:3200;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(x.g*.55,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.04,d*1.35));o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+d*1.4+.05);events.push({n:x.n,t,end:t+d})}
 function schedule(){if(!playing)return;while(next<ctx.currentTime+.10){const d=240/+$('bpm').value;bars.push({t:next,d,bar});for(const row of active)for(const x of row[bar])voice(x,next+x.t*d,x.d*d);next+=d;bar=(bar+1)%4}}
-function stop(){serial++;clearInterval(timer);bus?.disconnect();bus=null;playing=paused=false;bar=0;events=[];bars=[];$('play').textContent='Play';$('beat').textContent='Ready';$('notes').replaceChildren();draw()}
+function stop(){serial++;clearInterval(timer);bus?.disconnect();bus=null;playing=paused=false;bar=0;events=[];bars=[];$('status').textContent='Stopped. Press Play to restart.';$('play').textContent='Play';$('beat').textContent='Ready';$('notes').replaceChildren();draw()}
 async function play(){
- if(playing){await ctx.suspend();playing=false;paused=true;clearInterval(timer);$('play').textContent='Resume';return}
+ if(playing){await ctx.suspend();playing=false;paused=true;$('status').textContent='Paused.';clearInterval(timer);$('play').textContent='Resume';return}
  if(!apply())return;
  if(!ctx){ctx=new AudioContext();master=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=2048;master.connect(analyser).connect(ctx.destination);volume()}
  const id=++serial;await ctx.resume();if(id!==serial)return;
  if(!paused){bus=ctx.createGain();bus.connect(master);next=ctx.currentTime+.05}
- paused=false;playing=true;$('play').textContent='Pause';schedule();timer=setInterval(schedule,30);animate(id)
+ paused=false;playing=true;$('status').textContent="Playing. Edit the notes and apply your remix.";$('play').textContent='Pause';schedule();timer=setInterval(schedule,30);animate(id)
 }
 function volume(){$('level').textContent=$('vol').value+'%';if(master)master.gain.setTargetAtTime(+$('vol').value/100,ctx.currentTime,.02)}
 const canvas=$('scope'),g=canvas.getContext('2d'),wave=new Uint8Array(2048);
@@ -81,5 +82,6 @@ document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElemen
 select();
 const lib=document.createElement('script');lib.src='https://unpkg.com/@strudel/web@1.0.3';
 function fallback(){strudel=false;$('engine').textContent='Local sequencer · Strudel export'}
-lib.onerror=fallback;lib.onload=async()=>{try{await window.initStrudel();strudel=true;parse(source(tracks.hills));$('engine').textContent='Strudel patterns · Web Audio';apply()}catch{fallback()}};document.head.append(lib);
+lib.onerror=fallback;lib.onload=async()=>{try{await (window.initStrudel || window.strudel.initStrudel)();strudel=true;parse(source(tracks.hills));$('engine').textContent='Strudel patterns · Web Audio';apply()}catch(e){console.warn('Strudel unavailable',e.message);fallback()}};document.head.append(lib);
+})();
 </script></body></html>
