@@ -37,7 +37,46 @@
 .hero.wrap{grid-template-columns:1fr;padding:32px 0;gap:26px}.hero .hero-copy{grid-row:1;padding:0}.hero .hero-art{grid-row:2;width:min(100%,470px);margin:auto}.hero-art img{height:min(100vw,450px)}.hero h1{font-size:clamp(62px,17vw,98px)}.hero .intro{font-size:17px;margin:20px 0}.hero .actions{gap:9px;flex-wrap:wrap}.hero .actions .button{font-size:11px;padding:14px 15px;min-height:44px}.hero .signal{margin-top:16px}.hero .eyebrow{font-size:11px}
 .tiles,.work-grid.films,.resource{grid-template-columns:1fr;gap:18px}.collection,.signal-looks,.section.vault{padding:42px 0}.tile h3,.tile p,.tile strong{margin-inline:20px}.films video,.films iframe{height:min(120vw,510px)}.resource a{font-size:14px}.extra{gap:4px 20px}.connect .actions{flex-wrap:wrap}.about p:last-child{font-size:17px}
 }</style>
-</head><body>
+<style>
+#kv-intro{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none}
+#kv-intro::backdrop{background:transparent}
+#kv-intro .boot-grid,#kv-intro .boot-status,#kv-intro .boot-portrait,#kv-intro .boot-scan{animation-duration:1.5s}
+#kv-intro.is-leaving{transition:opacity .24s ease,visibility .24s step-end}
+</style></head><body>
+<template id="intro-template"><dialog id="kv-intro" class="signal-boot is-active" aria-label="KhiangteVillain signal boot sequence">
+    <div class="boot-grid" aria-hidden="true"></div>
+    <div class="boot-copy">
+      <p class="boot-kicker">KHIANGTEVILLAIN // SIGNAL FOUND</p>
+      <h2>WORLD<br><em>ONLINE.</em></h2>
+      <p class="boot-status">CONNECTING AIZAWL TO THE WEIRD FUTURE <span aria-hidden="true">•••</span></p>
+    </div>
+    <div class="boot-portrait" aria-hidden="true"><img src="assets/character.webp" width="941" height="1672" alt=""></div>
+    <div class="boot-scan" aria-hidden="true"></div>
+    <button id="kv-skip" autofocus class="boot-skip" type="button">Skip intro ↗</button>
+  </dialog></template>
+<script>
+(()=>{
+  const key='kv.worldOnline.seen';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
+  try{if(sessionStorage.getItem(key))return}catch{return}
+  const dialog=document.querySelector('#intro-template').content.firstElementChild.cloneNode(true);
+  if(!dialog.showModal)return;
+  document.body.append(dialog);
+  dialog.showModal();
+  try{sessionStorage.setItem(key,'1')}catch{}
+  document.body.classList.add('booting');
+  const fade=setTimeout(()=>dialog.classList.add('is-leaving'),1260);
+  const end=setTimeout(closeIntro,1500);
+  function closeIntro(){
+    clearTimeout(fade);clearTimeout(end);
+    removeEventListener('pagehide',closeIntro);
+    dialog.close();dialog.remove();document.body.classList.remove('booting');
+  }
+  dialog.querySelector('button').addEventListener('click',closeIntro);
+  dialog.addEventListener('cancel',event=>{event.preventDefault();closeIntro()});
+  addEventListener('pagehide',closeIntro);
+})();
+</script>
 <a class="skip-link" href="#top">Skip to content</a><div class="grid" aria-hidden="true"></div><div class="scroll-glitch-bg" aria-hidden="true"></div>
 <header class="nav wrap"><a class="logo" href="#top" aria-label="KhiangteVillain AI home">KV<span>///</span></a>
 <button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button>
