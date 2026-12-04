@@ -849,7 +849,21 @@
     @media(max-width:820px){.workspace{display:flex;flex-direction:column}.center-stage{order:-1}.canvas-viewport{padding:12px;min-height:360px}.kv,.kv div,header{gap:12px}.kv div{flex-wrap:wrap;justify-content:flex-end}.kv a{font-size:10px}.header-badges{flex-wrap:wrap}.stage-toolbar{padding:10px}.dropzone{padding:24px 14px}.left-sidebar,.right-sidebar{overflow:visible}.toolbar-group{max-width:100%}}
   .loupe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.loupe-box,.panel-section,.toolbar-group,.left-sidebar,.right-sidebar{min-width:0}.loupe-canvas{width:100%;max-width:100%;height:auto;aspect-ratio:1}.btn{white-space:normal}select,.canvas-container{max-width:100%}.video-bar{flex-wrap:wrap}
     @media(max-width:520px){header{gap:10px;padding:10px 14px}h1{font-size:26px}.mode-tab{padding:7px 10px;font-size:12px}.kv div{gap:8px}.kv a{font-size:9px}.header-badges{gap:8px}.privacy-pill{font-size:10px}.toolbar-group select{min-width:0;width:100%}.dropzone h2{font-size:36px}.canvas-viewport{min-width:0}.demo-buttons{gap:7px}}
-  </style>
+  .engines{padding:12px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--ink);border-bottom:1px solid var(--line)}
+    .engine{display:flex;align-items:flex-start;align-content:start;flex-wrap:wrap;gap:9px 12px;background:#10111d;border:1px solid var(--line);padding:14px;border-radius:15px;min-width:0;overflow-wrap:anywhere}
+    .engine>div,.engine small{width:100%;display:block}.engine strong{font-size:17px;letter-spacing:-.025em}.engine small,.engines details,#providerStatus{font:12px/1.55 var(--font);color:var(--text-muted)}
+    .engine strong{color:var(--acid)}.engine:nth-child(2) strong{color:var(--pink)}
+    .provider,.engine a,.providerHead a{color:var(--acid);font:500 12px var(--font);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
+    .engines details{grid-column:1/-1}.engines summary{cursor:pointer}
+    progress{display:block;width:100%;height:9px;accent-color:var(--acid);border:0;border-radius:9px;overflow:hidden;background:#303246}
+    progress::-webkit-progress-bar{background:#303246}progress::-webkit-progress-value{background:linear-gradient(90deg,var(--acid),var(--pink))}
+    progress:indeterminate{background:linear-gradient(90deg,#303246,var(--acid),#303246);background-size:200% 100%;animation:scan 1.4s linear infinite}
+    progress:indeterminate::-webkit-progress-bar{background:transparent}@keyframes scan{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){progress:indeterminate{animation:none}}
+    #providerDialog{margin:auto;width:min(1100px,96vw);height:90dvh;background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+    #providerDialog[open]{display:flex;flex-direction:column;gap:10px}#providerDialog::backdrop{background:#03040cdb}
+    .providerHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}#providerFrame{flex:1;min-height:240px}#providerFrame iframe{width:100%;height:100%;border:0;background:white;border-radius:10px}
+    @media(max-width:560px),(min-width:1181px) and (max-width:1280px){.engines{grid-template-columns:1fr;padding:10px}.engine{padding:11px}}
+    </style>
 </head>
 <body>
 
@@ -870,7 +884,7 @@
     <div class="header-badges">
       <div class="privacy-pill" title="Your images and video frames are processed locally.">
         <span class="privacy-dot"></span>
-        Media stays on your device
+        ClearSpark runs locally
       </div>
       <button class="btn btn-sm" onclick="toggleModal('ratioModal', true)">
         Aspect ratios
@@ -895,6 +909,7 @@
         <button class="btn btn-primary" style="width:100%;" onclick="runSmartAutoDetect(true)" id="btnSnapLocate" title="Find the best matching spark size and location">
           Detect spark
         </button>
+        <progress id="sparkMeter" value="0" max="100" aria-label="ClearSpark processing"></progress><small id="sparkStatus" role="status">Ready · Choose media in the workspace</small>
 
         <div class="control-group">
           <label class="control-label" for="selRatioOverride">Catalog Profile / Aspect Preset</label>
@@ -1048,6 +1063,21 @@
 
     <!-- CENTER STAGE: INTERACTIVE CANVAS & MEDIA PLAYER -->
     <main class="center-stage">
+      <section class="engines" aria-label="Additional media tools">
+        <div class="engine"><div><strong>Remove metadata</strong><small>Local cleanup · Images and MP4</small></div>
+          <button class="btn btn-sm btn-primary" id="stripPick" onclick="document.getElementById('stripFile').click()">Choose file</button>
+          <button class="provider" onclick="openProvider('flonnect')">Open Flonnect ↗</button>
+          <input hidden type="file" id="stripFile" accept="image/png,image/jpeg,image/webp,video/mp4">
+          <progress id="stripProgress" value="0" max="100" aria-label="Metadata cleanup progress"></progress>
+          <small id="stripStatus" role="status">Ready · 0%</small>
+          <a id="stripSave" hidden>Download copy ↓</a>
+        </div>
+        <div class="engine"><div><strong>Unmarker.it</strong><small>Image analysis and watermark processing</small></div>
+          <button class="btn btn-sm" onclick="openProvider('unmarker')">Open Unmarker.it ↗</button>
+          <small>Choose an image in the provider panel. Follow progress there. Hidden watermark removal cannot be verified.</small>
+        </div>
+        <details><summary>What happens to my file?</summary>Local cleanup works on a separately selected file. To clean a ClearSpark result, export it first. Still JPEG, PNG and WebP images are rendered as PNG without source tags. Animation and original color profiles are not retained. MP4 cleanup clears common metadata boxes, handler names and header dates without re-encoding. Other tags, subtitles and data tracks may remain. Always check sensitive files before sharing. Provider tools load only when opened and receive no file automatically.</details>
+      </section>
 
       <!-- Top Stage Toolbar -->
       <div class="stage-toolbar">
@@ -1329,7 +1359,112 @@ git push -u origin main</div>
   <div id="toast">Watermark Removed!</div>
 
   <!-- APPLICATION SCRIPT -->
+  <dialog id="providerDialog" aria-labelledby="providerName">
+      <div class="providerHead"><strong id="providerName"></strong><a id="providerLink" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button class="btn btn-sm" onclick="document.getElementById('providerDialog').close()">Close</button></div>
+      <p id="providerStatus" role="status"></p><progress aria-label="Opening external tool" id="providerProgress"></progress>
+      <div id="providerFrame"></div>
+    </dialog>
   <script>
+    const toolEl=id=>document.getElementById(id);
+    const providers={
+      flonnect:['Flonnect · Remove metadata','https://flonnect.com/media-tools/remove-metadata'],
+      unmarker:['Unmarker.it · Image processing','https://www.unmarker.it/']
+    };
+    function openProvider(key){
+      const [name,url]=providers[key],dialog=toolEl('providerDialog'),frame=document.createElement('iframe');
+      toolEl('providerName').textContent=name;
+      toolEl('providerLink').href=url;
+      toolEl('providerStatus').textContent='Opening the provider. If the panel stays blank or is blocked, use Open in new tab.';
+      toolEl('providerProgress').style.display='block';toolEl('providerProgress').removeAttribute('value');
+      frame.title=name;frame.referrerPolicy='no-referrer';
+      frame.sandbox='allow-scripts allow-same-origin allow-downloads allow-forms allow-popups';
+      frame.onload=()=>{
+        toolEl('providerProgress').style.display='none';
+        toolEl('providerStatus').textContent='Choose a file inside the provider and follow its progress there. If blocked, open in a new tab. Closing discards this session.';
+      };
+      frame.src=url;toolEl('providerFrame').replaceChildren(frame);dialog.showModal();
+    }
+    toolEl('providerDialog').addEventListener('close',()=>toolEl('providerFrame').replaceChildren());
+
+    // Keep every MP4 byte offset stable. Only replace recognized metadata with
+    // same-length free space and zero creation/modification times in media headers.
+    async function stripMp4(file,update){
+      const edits=[];let movie=false,media=false,count=0,boxes=0;
+      const invalid=()=>{throw Error('Unsupported or damaged MP4 structure. Original unchanged.')};
+      async function walk(start,end,depth){
+        if(depth>8)invalid();
+        for(let p=start;p<end;){
+          if(++boxes>100000 || end-p<8)invalid();
+          const h=new DataView(await file.slice(p,Math.min(end,p+17)).arrayBuffer());
+          const type=String.fromCharCode(...new Uint8Array(h.buffer,4,4));
+          let size=h.getUint32(0),head=8;
+          if(size===1){if(h.byteLength<16)invalid();size=Number(h.getBigUint64(8));head=16}
+          else if(!size)size=end-p;
+          if(size<head || !Number.isSafeInteger(size) || size>end-p)invalid();
+          const body=p+head,stop=p+size;
+          if(type==='moov')movie=true;
+          if(type==='mdat')media=true;
+          if(['moov','trak','mdia'].includes(type))await walk(body,stop,depth+1);
+          else if(['udta','meta','XMP_'].includes(type)){
+            if(size>128*1024*1024)throw Error('Metadata block too large for local cleanup.');
+            const blank=new Uint8Array(size);
+            blank.set(new Uint8Array(h.buffer,0,head));blank.set([102,114,101,101],4);
+            edits.push([p,stop,blank]);count++;
+          }else if(type==='hdlr' && stop>body+24 && stop-body<65536){
+            edits.push([body+24,stop,new Uint8Array(stop-body-24)]);
+          }else if(['mvhd','tkhd','mdhd'].includes(type)){
+            if(size-head<12)invalid();
+            const version=h.getUint8(head),length=version===1?16:8;
+            if(version>1 || size-head<4+length)invalid();
+            edits.push([body+4,body+4+length,new Uint8Array(length)]);
+          }
+          p=stop;update(Math.floor(90*p/file.size),'Scanning MP4 boxes');
+        }
+      }
+      await walk(0,file.size,0);
+      if(!movie||!media)invalid();
+      let pos=0;const parts=[];
+      for(const [a,b,bytes] of edits){parts.push(file.slice(pos,a),bytes);pos=b}
+      parts.push(file.slice(pos));update(95,'Building copy');
+      const blob=new Blob(parts,{type:'video/mp4'});
+      if(blob.size!==file.size)invalid();
+      return {blob,ext:'mp4',note:count+' metadata blocks cleared. Header dates reset. Other tags may remain.'};
+    }
+
+    async function stripStill(file,update){
+      if(!/\.(png|jpe?g|webp)$/i.test(file.name))throw Error('Choose a still JPEG, PNG, WebP or an MP4.');
+      update(10,'Decoding image');
+      const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+      try{
+        if(bitmap.width*bitmap.height>40000000)throw Error('Choose an image under 40 megapixels.');
+        const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+        update(45,'Rendering pixels without source tags');
+        canvas.getContext('2d').drawImage(bitmap,0,0);
+        update(70,'Encoding still PNG');
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+        if(!blob)throw Error('PNG encoding failed.');
+        return {blob,ext:'png',note:'Still PNG ready. Source tags omitted.'};
+      }finally{bitmap.close()}
+    }
+
+    toolEl('stripFile').addEventListener('change',async e=>{
+      const file=e.target.files[0];if(!file)return;
+      e.target.value='';
+      const save=toolEl('stripSave'),pick=toolEl('stripPick'),bar=toolEl('stripProgress'),label=toolEl('stripStatus');
+      const update=(pct,msg)=>{bar.value=pct;label.textContent=msg+' · '+pct+'%'};
+      if(save.href)URL.revokeObjectURL(save.href);
+      save.removeAttribute('href');save.hidden=true;pick.disabled=true;
+      try{
+        update(0,'Reading '+file.name);
+        const result=await (/\.mp4$/i.test(file.name)?stripMp4:stripStill)(file,update);
+        save.href=URL.createObjectURL(result.blob);
+        save.download=file.name.replace(/\.[^.]+$/,'')+'_metadata_clean.'+result.ext;
+        save.textContent='Download '+save.download+' ↓';save.hidden=false;
+        update(100,result.note);
+      }catch(err){bar.value=0;label.textContent='Cleanup stopped. '+err.message}
+      finally{pick.disabled=false}
+    });
+
     // =========================================================================
     // EMBEDDED 96x96 PIXEL-CALIBRATED SIGNED ALPHA MAP
     // =========================================================================
@@ -1895,6 +2030,8 @@ git push -u origin main</div>
       syncSlidersFromState();
       processCurrentMedia();
 
+      toolEl('sparkMeter').value=100;
+      toolEl('sparkStatus').textContent=state.skipCorner?'Analysis complete · Weak match, corner unchanged':'Preview ready · 100%';
       if (showNotification) {
         showToast(state.skipCorner ? "Weak match. Corner unchanged. Adjust size or position to apply manually." : `${state.aspectRatioLabel}: Locked ${state.boxSize}×${state.boxSize}px @ margin (${state.marginX},${state.marginY}) • ${(state.lastConfidence * 100).toFixed(1)}%`);
       }
@@ -2937,6 +3074,7 @@ git push -u origin main</div>
       const progPct = document.getElementById('exportPercentLabel');
       const btnExp = document.getElementById('btnExportVideo');
 
+      toolEl('sparkMeter').value=0;toolEl('sparkStatus').textContent='Preparing video';
       progWrap.style.display = 'flex';
       btnExp.disabled = true;
 
@@ -2987,6 +3125,7 @@ git push -u origin main</div>
         state.isExportingVideo = false;
         btnExp.disabled = false;
         progWrap.style.display = 'none';
+        toolEl('sparkMeter').value=100;toolEl('sparkStatus').textContent='Video export ready · 100%';
         showToast(`Clean video exported as ${state.fileName}_clean.${ext}!`);
       };
 
@@ -3011,6 +3150,7 @@ git push -u origin main</div>
         const pct = Math.min(100, Math.round((vid.currentTime / (vid.duration || 1)) * 100));
         progBar.style.width = `${pct}%`;
         progPct.textContent = `${pct}%`;
+        toolEl("sparkMeter").value=pct;toolEl("sparkStatus").textContent="Rendering video · "+pct+"%";
 
         requestAnimationFrame(renderExportLoop);
       };
@@ -3032,7 +3172,10 @@ git push -u origin main</div>
       outCanvas.height = state.height;
       outCanvas.getContext('2d').putImageData(state.processedImageData, 0, 0);
 
+      toolEl('sparkMeter').removeAttribute('value');toolEl('sparkStatus').textContent='Encoding image…';
       outCanvas.toBlob((blob) => {
+        toolEl('sparkMeter').value=blob?100:0;toolEl('sparkStatus').textContent=blob?'Image export ready · 100%':'Image encoding failed';
+        if(!blob)return;
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `${state.fileName}_clean.${ext}`;
