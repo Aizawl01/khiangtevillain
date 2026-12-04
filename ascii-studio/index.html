@@ -250,7 +250,19 @@
       .kv-inspector-section > details > summary { display: none; }
     }
   </style>
-</head>
+<style>
+#exportModal>div{max-height:94dvh;overflow-y:auto}
+#exportModal button:disabled{opacity:.5;cursor:default}
+#vidExpProgressWrap{padding:15px;border:1px solid #354353;background:#0a1019;border-radius:14px}
+#vidExpPct{font-size:20px;font-weight:700;line-height:1.2;color:#4feaff}
+#vidExpStatus{align-self:center;font-size:13px}
+#renderMeter{height:12px;background:#263142;border-radius:20px;overflow:hidden;margin:12px 0}
+#vidExpBar{height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff3eab,#9684ff,#4feaff);transition:width .12s linear}
+#renderMeter[data-phase="done"] #vidExpBar{background:#4feaff}
+#renderMeter[data-phase="idle"] #vidExpBar{transition:none}
+#renderSave:not(.hidden){display:inline-block;padding:8px 0}
+@media(prefers-reduced-motion:reduce){#vidExpBar{transition:none}}
+</style></head>
 <body class="flex flex-col font-sans antialiased selection:bg-kv-crimson/30 selection:text-white">
 
   <!-- TOP NAVIGATION BAR -->
@@ -305,7 +317,7 @@
 
         <button id="btnExportDesktop" class="btn-open-export h-8 px-4 rounded-lg kv-btn-primary text-xs font-semibold flex items-center gap-1.5 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
-          <span>Export</span>
+          <span>Render</span>
         </button>
       </div>
 
@@ -819,7 +831,7 @@
 
         <button id="btnExportMobile" class="btn-open-export h-11 rounded-xl kv-btn-primary text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
-          <span>Export</span>
+          <span>Render</span>
         </button>
       </div>
     </footer>
@@ -831,7 +843,7 @@
       <div class="px-5 py-4 border-b border-kv-border flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="font-mono text-sm font-bold text-white">KhiangteVillain Export</h3>
+            <h3 class="font-mono text-sm font-bold text-white">KhiangteVillain Render</h3>
             <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-kv-cyan/15 text-kv-cyan border border-kv-cyan/30">LOCAL</span>
           </div>
           <p class="text-[11px] text-zinc-400 mt-0.5">100% browser-rendered · Zero uploads · Zero watermark</p>
@@ -841,8 +853,8 @@
 
       <div class="px-5 pt-4 space-y-3">
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-kv-bg border border-kv-border">
-          <button id="tabExpImage" class="h-9 rounded-lg font-mono text-xs font-semibold bg-zinc-800 text-white transition">Export Image</button>
-          <button id="tabExpVideo" class="h-9 rounded-lg font-mono text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">Export Video</button>
+          <button id="tabExpImage" class="h-9 rounded-lg font-mono text-xs font-semibold bg-zinc-800 text-white transition">Render Image</button>
+          <button id="tabExpVideo" class="h-9 rounded-lg font-mono text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition">Render Video</button>
         </div>
         <label id="expSplitOptWrap" class="flex items-center justify-between px-3 py-2 rounded-xl bg-kv-bg border border-kv-border cursor-pointer">
           <div>
@@ -899,19 +911,21 @@
         </div>
 
         <button id="btnStartVidExp" class="w-full h-11 rounded-xl kv-btn-primary font-mono text-xs font-bold transition flex items-center justify-center gap-2">
-          <span>● RECORD &amp; DOWNLOAD VIDEO</span>
+          <span>RENDER &amp; DOWNLOAD VIDEO</span>
         </button>
 
         <div id="vidExpProgressWrap" class="hidden space-y-2 pt-1">
           <div class="flex justify-between font-mono text-[11px]">
-            <span id="vidExpStatus" class="text-zinc-300">Recording stream...</span>
+            <span id="vidExpStatus" role="status" class="text-zinc-300">Preparing render…</span>
             <span id="vidExpPct" class="text-kv-cyan">0%</span>
           </div>
-          <div class="w-full h-2 bg-kv-bg rounded-full overflow-hidden border border-kv-border">
+          <div id="renderMeter" role="progressbar" aria-label="Video render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div id="vidExpBar" class="h-full bg-gradient-to-r from-kv-crimson to-kv-cyan transition-all duration-100" style="width:0%"></div>
           </div>
+          <div id="renderDetail" class="font-mono text-[11px] text-zinc-300"></div>
+          <a id="renderSave" class="hidden text-kv-cyan text-xs underline">Download again</a>
           <button id="btnCancelVidExp" class="w-full h-9 rounded-lg bg-kv-crimson/15 hover:bg-kv-crimson/25 border border-kv-crimson/40 text-kv-crimson font-mono text-xs font-semibold transition">
-            Cancel Recording
+            Cancel Render
           </button>
         </div>
       </div>
@@ -3853,123 +3867,130 @@
         });
       });
 
-      // Video Export
-      let activeRecorder = null;
-      let recordTimer = null;
-      document.getElementById('btnStartVidExp').addEventListener('click', () => {
-        if (runtime.recording) return;
-        if (typeof MediaRecorder === 'undefined' || !glCanvas.captureStream) {
-          showToast('Video recording is not supported in this browser');
-          return;
+      // Real-time canvas rendering. Track source playback for video and
+      // elapsed animation time for stills. Only a nonempty output completes the job.
+      const renderEl = id => document.getElementById(id);
+      const startRender = renderEl('btnStartVidExp'), cancelRender = renderEl('btnCancelVidExp');
+      const meter = renderEl('renderMeter'), saveRender = renderEl('renderSave');
+      const clock = seconds => Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+      function renderProgress(phase,label,pct,detail){
+        meter.dataset.phase=phase;
+        meter.setAttribute('aria-valuenow',String(pct));
+        meter.setAttribute('aria-valuetext',label+' · '+pct+'%');
+        renderEl('vidExpBar').style.width=pct+'%';
+        renderEl('vidExpPct').textContent=pct+'%';
+        renderEl('vidExpStatus').textContent=label;
+        renderEl('renderDetail').textContent=detail;
+      }
+      startRender.addEventListener('click',()=>{
+        if(runtime.recording)return;
+        if(typeof MediaRecorder==='undefined'||!glCanvas.captureStream){
+          showToast('Video rendering is unavailable in this browser');return;
         }
-
-        const prevSplit = runtime.splitMode;
-        const prevView = runtime.viewMode;
-        const prevOutW = runtime.outW;
-        const prevOutH = runtime.outH;
-        const prevPlaying = runtime.playing;
-
-        if (prevSplit && !runtime.exportIncludeSplit) {
-          runtime.splitMode = false;
-          runtime.viewMode = 'output';
-        }
-        runtime.playing = true;
-        runtime.recording = true;
-
-        const aspect = prevOutW / prevOutH;
-        const targetW = aspect < 1 ? runtime.exportRes : Math.round(runtime.exportRes * aspect / 2) * 2;
-        const targetH = aspect < 1 ? Math.round(runtime.exportRes / aspect / 2) * 2 : runtime.exportRes;
-        setOutputDimensions(targetW, targetH, Math.max(targetW, targetH));
-
-        const stream = glCanvas.captureStream(30);
-        if (runtime.sourceType === 'video') {
-          const aTrack = getSafeVideoAudioTrack();
-          if (aTrack) stream.addTrack(aTrack);
-        }
-
-        const mimeCandidates = [
-          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-          'video/webm;codecs=vp9,opus',
-          'video/webm;codecs=vp8,opus',
-          'video/webm',
-        ];
-        const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
-        const chunks = [];
-        try {
-          activeRecorder = new MediaRecorder(stream, chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 8_000_000 } : undefined);
-        } catch (err) {
-          runtime.recording = false;
-          setOutputDimensions(prevOutW, prevOutH, Math.max(prevOutW, prevOutH));
-          showToast('Could not start MediaRecorder');
-          return;
-        }
-
-        const progWrap = document.getElementById('vidExpProgressWrap');
-        const btnStart = document.getElementById('btnStartVidExp');
-        const bar = document.getElementById('vidExpBar');
-        const pctEl = document.getElementById('vidExpPct');
-        progWrap.classList.remove('hidden');
-        btnStart.classList.add('hidden');
-
-        let cancelled = false;
-        const startTime = performance.now();
-        const totalMs = (runtime.sourceType === 'video' && srcVideo.duration) ? srcVideo.duration * 1000 : runtime.exportDurSec * 1000;
-
-        activeRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
-        };
-        activeRecorder.onstop = () => {
-          clearInterval(recordTimer);
-          srcVideo.onended = null;
-          runtime.recording = false;
-          runtime.splitMode = prevSplit;
-          runtime.viewMode = prevView;
-          runtime.playing = prevPlaying;
-          setOutputDimensions(prevOutW, prevOutH, Math.max(prevOutW, prevOutH));
-          progWrap.classList.add('hidden');
-          btnStart.classList.remove('hidden');
-          bar.style.width = '0%';
-          syncUI();
-
-          if (!cancelled && chunks.length > 0) {
-            const isMp4 = chosenMime.includes('mp4');
-            const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `khiangtevillain-ascii-${Date.now()}.${isMp4 ? 'mp4' : 'webm'}`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-            showToast(`Video exported (${targetW}×${targetH})`);
+        const video=runtime.sourceType==='video';
+        const duration=video?srcVideo.duration:runtime.exportDurSec;
+        if(!Number.isFinite(duration)||duration<=0){showToast('Wait for the clip duration to load');return}
+        const prev={splitMode:runtime.splitMode,viewMode:runtime.viewMode,playing:runtime.playing};
+        const w=runtime.outW,h=runtime.outH,aspect=w/h,res=runtime.exportRes;
+        const width=aspect<1?res:Math.round(res*aspect/2)*2;
+        const height=aspect<1?Math.round(res/aspect/2)*2:res;
+        const size=width+' × '+height;
+        const oldTime=srcVideo.currentTime,oldLoop=srcVideo.loop,wasPaused=srcVideo.paused;
+        const locks=[...exportModal.querySelectorAll('button,input')].filter(el=>el!==cancelRender&&!el.disabled);
+        const chunks=[];
+        let stream,encoder,timer,started=0,finished=false,ending=false,watchdog;
+        runtime.recording=true;
+        locks.forEach(el=>el.disabled=true);
+        startRender.classList.add('hidden');
+        cancelRender.classList.remove('hidden');
+        renderEl('vidExpProgressWrap').classList.remove('hidden');
+        if(saveRender.href)URL.revokeObjectURL(saveRender.href);
+        saveRender.removeAttribute('href');saveRender.classList.add('hidden');
+        renderProgress('idle','Preparing render…',0,size+' · Keep this tab visible');
+        cancelRender.focus({preventScroll:true});
+        cancelRender.scrollIntoView({block:'nearest'});
+        function finish(reason){
+          if(finished)return;
+          finished=true;clearInterval(timer);clearTimeout(watchdog);
+          srcVideo.removeEventListener('ended',finalize);
+          srcVideo.removeEventListener('error',failed);
+          srcVideo.removeEventListener('seeked',begin);
+          if(encoder&&encoder.state!=='inactive'){try{encoder.stop()}catch{}}
+          stream?.getTracks().forEach(t=>t.stop());
+          if(video){
+            srcVideo.pause();srcVideo.loop=oldLoop;
+            if(Number.isFinite(srcVideo.duration))srcVideo.currentTime=Math.min(oldTime,srcVideo.duration);
+            if(!wasPaused)srcVideo.play().catch(()=>{});
           }
-        };
-
-        document.getElementById('btnCancelVidExp').onclick = () => {
-          cancelled = true;
-          if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
-          showToast('Recording cancelled');
-        };
-
-        if (runtime.sourceType === 'video') {
-          srcVideo.loop = false;
-          srcVideo.currentTime = 0;
-          srcVideo.play().catch(() => {});
-          srcVideo.onended = () => {
-            srcVideo.loop = true;
-            if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
-          };
-        }
-
-        activeRecorder.start(250);
-        recordTimer = setInterval(() => {
-          const elapsed = performance.now() - startTime;
-          const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
-          bar.style.width = `${pct}%`;
-          pctEl.textContent = `${pct}%`;
-          if (runtime.sourceType !== 'video' && elapsed >= totalMs) {
-            if (activeRecorder && activeRecorder.state === 'recording') activeRecorder.stop();
+          Object.assign(runtime,prev,{recording:false,needsRender:true});
+          setOutputDimensions(w,h,Math.max(w,h));
+          locks.forEach(el=>el.disabled=false);
+          cancelRender.classList.add('hidden');cancelRender.onclick=null;
+          startRender.classList.remove('hidden');syncUI();
+          if(reason||!ending||!chunks.length){
+            const label=reason||'Render failed';
+            renderProgress('idle',label,0,'No video was saved. You can render again.');
+            showToast(label);return;
           }
-        }, 100);
+          const type=encoder.mimeType||chunks[0].type||'video/webm';
+          const ext=type.includes('mp4')?'mp4':'webm';
+          const blob=new Blob(chunks,{type});
+          saveRender.href=URL.createObjectURL(blob);
+          saveRender.download='khiangtevillain-ascii-'+Date.now()+'.'+ext;
+          saveRender.classList.remove('hidden');
+          renderProgress('done','Render complete',100,size+' · '+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(2)+' MB');
+          saveRender.click();showToast('Render complete · Download ready');
+        }
+        function failed(){finish('Render failed')}
+        function finalize(){
+          if(finished||ending)return;
+          ending=true;clearInterval(timer);
+          renderProgress('final','Finalizing video…',99,size+' · Preparing download');
+          watchdog=setTimeout(failed,60000);
+          try{encoder.stop()}catch{failed()}
+        }
+        function tick(){
+          if(finished||ending)return;
+          const elapsed=Math.max(0,Math.min(duration,video?srcVideo.currentTime:(performance.now()-started)/1000));
+          const pct=Math.min(99,Math.floor(100*elapsed/duration));
+          renderProgress('running',video&&srcVideo.readyState<3?'Waiting for video…':'Rendering video',pct,
+            clock(elapsed)+' / '+clock(Math.ceil(duration))+' · '+size+' · Keep this tab visible');
+          if(!video&&elapsed>=duration)finalize();
+        }
+        function begin(){
+          if(finished||started)return;
+          try{
+            clearTimeout(watchdog);
+            encoder.start(250);started=performance.now();
+            if(video)srcVideo.play().catch(failed);
+            timer=setInterval(tick,100);tick();
+          }catch{failed()}
+        }
+        cancelRender.onclick=()=>finish('Render cancelled');
+        try{
+          if(!runtime.exportIncludeSplit){runtime.splitMode=false;runtime.viewMode='output'}
+          runtime.playing=true;
+          setOutputDimensions(width,height,Math.max(width,height));
+          stream=glCanvas.captureStream(30);
+          if(video){
+            const audio=getSafeVideoAudioTrack();
+            if(audio)stream.addTrack(audio.clone());
+          }
+          const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+          encoder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8000000}:undefined);
+          encoder.ondataavailable=e=>{if(!finished&&e.data?.size)chunks.push(e.data)};
+          encoder.onerror=failed;encoder.onstop=()=>finish();
+          if(video){
+            srcVideo.pause();srcVideo.loop=false;
+            srcVideo.addEventListener('ended',finalize);
+            srcVideo.addEventListener('error',failed);
+            if(srcVideo.currentTime>0||srcVideo.seeking){
+              watchdog=setTimeout(failed,15000);
+              srcVideo.addEventListener('seeked',begin,{once:true});
+              srcVideo.currentTime=0;
+            }else begin();
+          }else begin();
+        }catch{failed()}
       });
 
       // =========================================================================
