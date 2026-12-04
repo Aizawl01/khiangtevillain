@@ -852,7 +852,7 @@
   .engines{padding:12px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--ink);border-bottom:1px solid var(--line)}
     .engine{display:flex;align-items:flex-start;align-content:start;flex-wrap:wrap;gap:9px 12px;background:#10111d;border:1px solid var(--line);padding:14px;border-radius:15px;min-width:0;overflow-wrap:anywhere}
     .engine>div,.engine small{width:100%;display:block}.engine strong{font-size:17px;letter-spacing:-.025em}.engine small,.engines details,#providerStatus{font:12px/1.55 var(--font);color:var(--text-muted)}
-    .stripResults{display:grid;gap:10px;max-height:210px;overflow:auto}.stripResults article{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:5px}.stripResults a{overflow-wrap:anywhere}.engine strong{color:var(--acid)}.engine:nth-child(2) strong{color:var(--pink)}
+    .stripResults{display:grid;gap:10px;max-height:210px;overflow:auto}.stripResults article{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:5px}.stripResults a{overflow-wrap:anywhere}.engine strong{color:var(--acid)}.engine:nth-child(2) strong{color:var(--pink)} #inspectPick{background:var(--pink);border-color:var(--pink);color:var(--ink);font-weight:700}#inspectPick:hover:not(:disabled){background:#ff83c7}
     .engine a{color:var(--acid);font:500 12px var(--font);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
     .engines details{grid-column:1/-1}.engines summary{cursor:pointer}
     progress{display:block;width:100%;height:9px;accent-color:var(--acid);border:0;border-radius:9px;overflow:hidden;background:#303246}
@@ -1061,20 +1061,20 @@
     <!-- CENTER STAGE: INTERACTIVE CANVAS & MEDIA PLAYER -->
     <main class="center-stage">
       <section class="engines" aria-label="Additional media tools">
-        <div class="engine"><div><strong>Remove metadata</strong><small>On-device cleanup · JPEG, PNG, WebP and MP4</small></div>
-          <button class="btn btn-sm btn-primary" id="stripPick" onclick="document.getElementById('stripFile').click()">Clean images or videos</button>
+        <div class="engine"><div><strong>Clean AI Metadata</strong><small>Remove common file tags before sharing your images or videos.</small></div>
+          <button class="btn btn-sm btn-primary" id="stripPick" onclick="document.getElementById('stripFile').click()">Clean My Files</button>
 
           <input hidden type="file" id="stripFile" multiple accept="image/png,image/jpeg,image/webp,video/mp4">
           <progress id="stripProgress" value="0" max="100" aria-label="Metadata cleanup progress"></progress>
-          <small id="stripStatus" role="status">Ready · 0%</small>
+          <small id="stripStatus" role="status">JPEG · PNG · WebP · MP4</small>
           <div id="stripResults" class="stripResults"></div>
         </div>
-        <div class="engine"><div><strong>Inspect image</strong><small>Local tag scan and ClearSpark detection</small></div>
-          <button class="btn btn-sm" onclick="toolEl('inspectFile').click()" id="inspectPick">Analyze image</button>
+        <div class="engine"><div><strong>Scan for AI Clues</strong><small>Check your image for hidden file tags and a visible Gemini spark.</small></div>
+          <button class="btn btn-sm" onclick="toolEl('inspectFile').click()" id="inspectPick">Scan My Image</button>
           <input hidden type="file" id="inspectFile" accept="image/jpeg,image/png,image/webp">
 
           <progress id="inspectProgress" value="0" max="100" aria-label="Image inspection progress"></progress>
-          <small id="inspectStatus" role="status">Ready · 0%</small>
+          <small id="inspectStatus" role="status">Clues alone can’t confirm AI origin.</small>
         </div>
         <details><summary>What happens to my file?</summary>Local cleanup works on separately selected files. To clean a ClearSpark result, export it first. Still JPEG, PNG and WebP images are rendered as PNG without source tags. Animation and original color profiles are not retained. MP4 cleanup clears common metadata boxes, handler names and header dates without re-encoding. Other tags, subtitles and data tracks may remain. Always check sensitive files before sharing. Inspection looks for common tag signatures and opens the image in ClearSpark, replacing the current preview. It cannot verify hidden watermarks or image origin. Files are processed on this device. Select multiple files to clean them in sequence. Download each copy before starting another batch.</details>
       </section>
