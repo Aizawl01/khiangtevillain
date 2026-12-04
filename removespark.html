@@ -852,16 +852,13 @@
   .engines{padding:12px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--ink);border-bottom:1px solid var(--line)}
     .engine{display:flex;align-items:flex-start;align-content:start;flex-wrap:wrap;gap:9px 12px;background:#10111d;border:1px solid var(--line);padding:14px;border-radius:15px;min-width:0;overflow-wrap:anywhere}
     .engine>div,.engine small{width:100%;display:block}.engine strong{font-size:17px;letter-spacing:-.025em}.engine small,.engines details,#providerStatus{font:12px/1.55 var(--font);color:var(--text-muted)}
-    .engine strong{color:var(--acid)}.engine:nth-child(2) strong{color:var(--pink)}
-    .provider,.engine a,.providerHead a{color:var(--acid);font:500 12px var(--font);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
+    .stripResults{display:grid;gap:10px;max-height:210px;overflow:auto}.stripResults article{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:5px}.stripResults a{overflow-wrap:anywhere}.engine strong{color:var(--acid)}.engine:nth-child(2) strong{color:var(--pink)}
+    .engine a{color:var(--acid);font:500 12px var(--font);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:center}
     .engines details{grid-column:1/-1}.engines summary{cursor:pointer}
     progress{display:block;width:100%;height:9px;accent-color:var(--acid);border:0;border-radius:9px;overflow:hidden;background:#303246}
     progress::-webkit-progress-bar{background:#303246}progress::-webkit-progress-value{background:linear-gradient(90deg,var(--acid),var(--pink))}
     progress:indeterminate{background:linear-gradient(90deg,#303246,var(--acid),#303246);background-size:200% 100%;animation:scan 1.4s linear infinite}
     progress:indeterminate::-webkit-progress-bar{background:transparent}@keyframes scan{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){progress:indeterminate{animation:none}}
-    #providerDialog{margin:auto;width:min(1100px,96vw);height:90dvh;background:var(--ink);color:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
-    #providerDialog[open]{display:flex;flex-direction:column;gap:10px}#providerDialog::backdrop{background:#03040cdb}
-    .providerHead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}#providerFrame{flex:1;min-height:240px}#providerFrame iframe{width:100%;height:100%;border:0;background:white;border-radius:10px}
     @media(max-width:560px),(min-width:1181px) and (max-width:1280px){.engines{grid-template-columns:1fr;padding:10px}.engine{padding:11px}}
     </style>
 </head>
@@ -1064,19 +1061,22 @@
     <!-- CENTER STAGE: INTERACTIVE CANVAS & MEDIA PLAYER -->
     <main class="center-stage">
       <section class="engines" aria-label="Additional media tools">
-        <div class="engine"><div><strong>Remove metadata</strong><small>Local cleanup · Images and MP4</small></div>
-          <button class="btn btn-sm btn-primary" id="stripPick" onclick="document.getElementById('stripFile').click()">Choose file</button>
-          <button class="provider" onclick="openProvider('flonnect')">Open Flonnect ↗</button>
-          <input hidden type="file" id="stripFile" accept="image/png,image/jpeg,image/webp,video/mp4">
+        <div class="engine"><div><strong>Remove metadata</strong><small>On-device cleanup · JPEG, PNG, WebP and MP4</small></div>
+          <button class="btn btn-sm btn-primary" id="stripPick" onclick="document.getElementById('stripFile').click()">Clean images or videos</button>
+
+          <input hidden type="file" id="stripFile" multiple accept="image/png,image/jpeg,image/webp,video/mp4">
           <progress id="stripProgress" value="0" max="100" aria-label="Metadata cleanup progress"></progress>
           <small id="stripStatus" role="status">Ready · 0%</small>
-          <a id="stripSave" hidden>Download copy ↓</a>
+          <div id="stripResults" class="stripResults"></div>
         </div>
-        <div class="engine"><div><strong>Unmarker.it</strong><small>Image analysis and watermark processing</small></div>
-          <button class="btn btn-sm" onclick="openProvider('unmarker')">Open Unmarker.it ↗</button>
-          <small>Choose an image in the provider panel. Follow progress there. Hidden watermark removal cannot be verified.</small>
+        <div class="engine"><div><strong>Inspect image</strong><small>Local tag scan and ClearSpark detection</small></div>
+          <button class="btn btn-sm" onclick="toolEl('inspectFile').click()" id="inspectPick">Analyze image</button>
+          <input hidden type="file" id="inspectFile" accept="image/jpeg,image/png,image/webp">
+
+          <progress id="inspectProgress" value="0" max="100" aria-label="Image inspection progress"></progress>
+          <small id="inspectStatus" role="status">Ready · 0%</small>
         </div>
-        <details><summary>What happens to my file?</summary>Local cleanup works on a separately selected file. To clean a ClearSpark result, export it first. Still JPEG, PNG and WebP images are rendered as PNG without source tags. Animation and original color profiles are not retained. MP4 cleanup clears common metadata boxes, handler names and header dates without re-encoding. Other tags, subtitles and data tracks may remain. Always check sensitive files before sharing. Provider tools load only when opened and receive no file automatically.</details>
+        <details><summary>What happens to my file?</summary>Local cleanup works on separately selected files. To clean a ClearSpark result, export it first. Still JPEG, PNG and WebP images are rendered as PNG without source tags. Animation and original color profiles are not retained. MP4 cleanup clears common metadata boxes, handler names and header dates without re-encoding. Other tags, subtitles and data tracks may remain. Always check sensitive files before sharing. Inspection looks for common tag signatures and opens the image in ClearSpark, replacing the current preview. It cannot verify hidden watermarks or image origin. Files are processed on this device. Select multiple files to clean them in sequence. Download each copy before starting another batch.</details>
       </section>
 
       <!-- Top Stage Toolbar -->
@@ -1359,32 +1359,47 @@ git push -u origin main</div>
   <div id="toast">Watermark Removed!</div>
 
   <!-- APPLICATION SCRIPT -->
-  <dialog id="providerDialog" aria-labelledby="providerName">
-      <div class="providerHead"><strong id="providerName"></strong><a id="providerLink" target="_blank" rel="noopener noreferrer">Open in new tab ↗</a><button class="btn btn-sm" onclick="document.getElementById('providerDialog').close()">Close</button></div>
-      <p id="providerStatus" role="status"></p><progress aria-label="Opening external tool" id="providerProgress"></progress>
-      <div id="providerFrame"></div>
-    </dialog>
+  
   <script>
     const toolEl=id=>document.getElementById(id);
-    const providers={
-      flonnect:['Flonnect · Remove metadata','https://flonnect.com/media-tools/remove-metadata'],
-      unmarker:['Unmarker.it · Image processing','https://www.unmarker.it/']
-    };
-    function openProvider(key){
-      const [name,url]=providers[key],dialog=toolEl('providerDialog'),frame=document.createElement('iframe');
-      toolEl('providerName').textContent=name;
-      toolEl('providerLink').href=url;
-      toolEl('providerStatus').textContent='Opening the provider. If the panel stays blank or is blocked, use Open in new tab.';
-      toolEl('providerProgress').style.display='block';toolEl('providerProgress').removeAttribute('value');
-      frame.title=name;frame.referrerPolicy='no-referrer';
-      frame.sandbox='allow-scripts allow-same-origin allow-downloads allow-forms allow-popups';
-      frame.onload=()=>{
-        toolEl('providerProgress').style.display='none';
-        toolEl('providerStatus').textContent='Choose a file inside the provider and follow its progress there. If blocked, open in a new tab. Closing discards this session.';
-      };
-      frame.src=url;toolEl('providerFrame').replaceChildren(frame);dialog.showModal();
-    }
-    toolEl('providerDialog').addEventListener('close',()=>toolEl('providerFrame').replaceChildren());
+    toolEl('inspectFile').addEventListener('change',async e=>{
+      const file=e.target.files[0];if(!file)return;
+      e.target.value='';
+      const pick=toolEl('inspectPick'),bar=toolEl('inspectProgress'),label=toolEl('inspectStatus');
+      const report=(n,msg)=>{bar.value=n;label.textContent=msg+' · '+n+'%'};
+      if(state.isExportingVideo){label.textContent='Finish the video export first.';return}
+      pick.disabled=true;
+      try{
+        const found=new Set(),decoder=new TextDecoder('latin1');
+        let tail='';
+        for(let p=0;p<file.size;p+=524288){
+          const data=tail+decoder.decode(await file.slice(p,p+524288).arrayBuffer());
+          for(const [name,re] of [['EXIF',/Exif\x00\x00|eXIf|EXIF/],['XMP',/xmpmeta|XMP |XML:com.adobe.xmp/],['ICC',/ICC_PROFILE|iCCP|ICCP/],['C2PA',/c2pa\.|c2pa:|c2pa\x00/i],['PNG text',/iTXt|tEXt|zTXt/]]){
+            if(re.test(data))found.add(name);
+          }
+          tail=data.slice(-64);
+          report(Math.round(65*Math.min(file.size,p+524288)/file.size),'Scanning tag signatures');
+        }
+        report(70,'Decoding image');
+        const image=await createImageBitmap(file,{imageOrientation:'from-image'});
+        let pixels;
+        try{
+          if(image.width*image.height>40000000)throw Error('Choose an image under 40 megapixels.');
+          const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+          const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+          pixels=ctx.getImageData(0,0,image.width,image.height);
+        }finally{image.close()}
+        report(85,'Checking visible spark');
+        await new Promise(r=>setTimeout(r,20));
+        if(state.isExportingVideo)throw Error('Finish the video export first.');
+        switchMediaMode('image');
+        state.batchQueue=[];state.activeBatchIndex=-1;
+        toolEl('batchSection').style.display='none';
+        activateImageWorkspace(pixels,file.name.replace(/\.[^.]+$/,''));
+        report(100,(found.size?'Possible tags: '+[...found].join(', '):'No common tag signatures found')+' · '+(state.skipCorner?'Weak spark match, corner unchanged':'Spark preview ready'));
+      }catch(err){bar.value=0;label.textContent='Inspection stopped. '+err.message}
+      finally{pick.disabled=false}
+    });
 
     // Keep every MP4 byte offset stable. Only replace recognized metadata with
     // same-length free space and zero creation/modification times in media headers.
@@ -1428,7 +1443,7 @@ git push -u origin main</div>
       parts.push(file.slice(pos));update(95,'Building copy');
       const blob=new Blob(parts,{type:'video/mp4'});
       if(blob.size!==file.size)invalid();
-      return {blob,ext:'mp4',note:count+' metadata blocks cleared. Header dates reset. Other tags may remain.'};
+      return {blob,ext:'mp4',note:count+' metadata blocks cleared. Dates and standard handler names cleared. Other tags may remain.'};
     }
 
     async function stripStill(file,update){
@@ -1448,21 +1463,35 @@ git push -u origin main</div>
     }
 
     toolEl('stripFile').addEventListener('change',async e=>{
-      const file=e.target.files[0];if(!file)return;
+      const files=Array.from(e.target.files);if(!files.length)return;
       e.target.value='';
-      const save=toolEl('stripSave'),pick=toolEl('stripPick'),bar=toolEl('stripProgress'),label=toolEl('stripStatus');
-      const update=(pct,msg)=>{bar.value=pct;label.textContent=msg+' · '+pct+'%'};
-      if(save.href)URL.revokeObjectURL(save.href);
-      save.removeAttribute('href');save.hidden=true;pick.disabled=true;
+      const pick=toolEl('stripPick'),bar=toolEl('stripProgress'),label=toolEl('stripStatus'),list=toolEl('stripResults');
+      for(const a of list.querySelectorAll('a'))URL.revokeObjectURL(a.href);
+      list.replaceChildren();pick.disabled=true;
+      let completed=0;
       try{
-        update(0,'Reading '+file.name);
-        const result=await (/\.mp4$/i.test(file.name)?stripMp4:stripStill)(file,update);
-        save.href=URL.createObjectURL(result.blob);
-        save.download=file.name.replace(/\.[^.]+$/,'')+'_metadata_clean.'+result.ext;
-        save.textContent='Download '+save.download+' ↓';save.hidden=false;
-        update(100,result.note);
-      }catch(err){bar.value=0;label.textContent='Cleanup stopped. '+err.message}
-      finally{pick.disabled=false}
+        for(const [index,file] of files.entries()){
+          const row=document.createElement('article'),title=document.createElement('strong'),detail=document.createElement('small'),meter=document.createElement('progress');
+          title.textContent=file.name;meter.max=100;meter.value=0;meter.setAttribute('aria-label','Cleanup of '+file.name);
+          row.append(title,meter,detail);list.prepend(row);
+          const update=(pct,msg)=>{
+            meter.value=pct;detail.textContent=msg+' · '+pct+'%';
+            bar.value=Math.floor((100*index+pct)/files.length);
+            label.textContent='File '+(index+1)+' of '+files.length+' · '+bar.value+'% overall';
+          };
+          try{
+            update(0,'Reading file');
+            await new Promise(r=>setTimeout(r,0));
+            const result=await (/\.mp4$/i.test(file.name)?stripMp4:stripStill)(file,update);
+            const save=document.createElement('a');
+            save.href=URL.createObjectURL(result.blob);
+            save.download=file.name.replace(/\.[^.]+$/,'')+'_metadata_clean.'+result.ext;
+            save.textContent='Download clean '+result.ext.toUpperCase()+' ↓';row.append(save);
+            update(100,result.note);completed++;
+          }catch(err){meter.value=0;detail.textContent='Skipped · '+err.message}
+        }
+        bar.value=100;label.textContent='Finished · '+completed+' of '+files.length+' ready · '+(files.length-completed)+' skipped';
+      }finally{pick.disabled=false}
     });
 
     // =========================================================================
