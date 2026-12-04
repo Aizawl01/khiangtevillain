@@ -1006,9 +1006,9 @@
         <div class="control-group">
           <div class="control-label">
             <span>Perimeter Ring Cleanup Blend</span>
-            <span class="control-val" id="valRimBlend">80%</span>
+            <span class="control-val" id="valRimBlend">0%</span>
           </div>
-          <input type="range" id="rngRimBlend" min="0" max="100" step="5" value="80" oninput="updateAlgorithmParams()" />
+          <input type="range" id="rngRimBlend" min="0" max="100" step="5" value="0" oninput="updateAlgorithmParams()" />
         </div>
 
         <div class="control-group">
@@ -1617,7 +1617,7 @@ git push -u origin main</div>
       algorithm: 'signed_hybrid',
       alphaGain: 1.00,
       darkGain: 1.00,
-      rimBlend: 80,
+      rimBlend: 0,
       grainStrength: 65,
       lastConfidence: 0.0,
       lastDetectedTag: 'Auto-Catalog',
@@ -1831,38 +1831,35 @@ git push -u origin main</div>
         }
       }
 
-      // 1px refinement around bestMatch
-      if (bestMatch) {
-        const s = bestMatch.size;
-        const blurR = Math.max(1, Math.round(s * 3.0 / 24.0));
-        const hpQuad = getHpQuad(blurR);
-        const { hp: tHp, std: tStd } = computeHighPassTemplate(s);
-        const baseMx = bestMatch.mx, baseMy = bestMatch.my;
-
-        for (let dmy = -1; dmy <= 1; dmy++) {
-          for (let dmx = -1; dmx <= 1; dmx++) {
-            const mx = baseMx + dmx, my = baseMy + dmy;
-            const lx = quadW - s - mx, ly = quadH - s - my;
-            if (lx < 0 || ly < 0 || lx + s > quadW || ly + s > quadH) continue;
-            let num = 0, iVar = 0;
-            for (let y = 0; y < s; y++) {
-              const qRow = (ly + y) * quadW + lx;
-              const tRow = y * s;
-              for (let x = 0; x < s; x++) {
-                const iv = hpQuad[qRow + x];
-                num += iv * tHp[tRow + x];
-                iVar += iv * iv;
+      // Refine both scale and position around the winning center.
+      if (bestMatch && bestMatch.rawNcc > 0.12) {
+        const seed = bestMatch;
+        const span = Math.min(10, Math.max(3, Math.round(seed.size * 0.08)));
+        for (let s = Math.max(14, seed.size-span); s <= Math.min(220, seed.size+span,W,H); s++) {
+          const hpQuad = getHpQuad(Math.max(1, Math.round(s/8)));
+          const {hp,std} = computeHighPassTemplate(s);
+          const shift = Math.round((seed.size-s)/2);
+          for (let dy=-2; dy<=2; dy++) for (let dx=-2; dx<=2; dx++) {
+            const mx=seed.mx+shift+dx, my=seed.my+shift+dy;
+            const lx=quadW-s-mx, ly=quadH-s-my;
+            if (mx<0 || my<0 || lx<0 || ly<0) continue;
+            let dot=0, energy=0;
+            for (let y=0; y<s; y++) {
+              const row=(ly+y)*quadW+lx;
+              for (let x=0; x<s; x++) {
+                const v=hpQuad[row+x];
+                dot+=v*hp[y*s+x];
+                energy+=v*v;
               }
             }
-            const rawNcc = num / ((Math.sqrt(iVar) || 1e-5) * tStd);
-            if (rawNcc > bestMatch.rawNcc) {
-              bestMatch = { size: s, mx, my, tag: bestMatch.tag, rawNcc };
-            }
+            const rawNcc=dot/(Math.sqrt(energy)*std || 1e-9);
+            if (rawNcc>bestMatch.rawNcc) bestMatch={size:s,mx,my,rawNcc,tag:seed.tag};
           }
         }
       }
 
-      if (bestMatch && bestMatch.rawNcc > 0.16) {
+      state.skipCorner = !bestMatch || bestMatch.rawNcc < 0.32;
+      if (!state.skipCorner) {
         state.boxSize = bestMatch.size;
         state.marginX = bestMatch.mx;
         state.marginY = bestMatch.my;
@@ -1874,8 +1871,8 @@ git push -u origin main</div>
         state.boxSize = pool[0].size;
         state.marginX = pool[0].mx;
         state.marginY = pool[0].my;
-        state.lastConfidence = bestMatch ? Math.max(0.12, bestMatch.rawNcc) : 0.20;
-        state.lastDetectedTag = pool[0].tag;
+        state.lastConfidence = bestMatch ? Math.max(0, bestMatch.rawNcc) : 0;
+        state.lastDetectedTag = 'Weak match · corner skipped';
       }
 
       document.getElementById('selRatioOverride').value = 'auto_catalog';
@@ -1883,7 +1880,7 @@ git push -u origin main</div>
       processCurrentMedia();
 
       if (showNotification) {
-        showToast(`${state.aspectRatioLabel}: Locked ${state.boxSize}×${state.boxSize}px @ margin (${state.marginX},${state.marginY}) • ${(state.lastConfidence * 100).toFixed(1)}%`);
+        showToast(state.skipCorner ? "Weak match. Corner unchanged. Adjust size or position to apply manually." : `${state.aspectRatioLabel}: Locked ${state.boxSize}×${state.boxSize}px @ margin (${state.marginX},${state.marginY}) • ${(state.lastConfidence * 100).toFixed(1)}%`);
       }
     }
 
@@ -1921,6 +1918,7 @@ git push -u origin main</div>
       };
 
       if (map[val]) {
+        state.skipCorner = false; state.lastDetectedTag = "Manual";
         state.boxSize = map[val].s;
         state.marginX = map[val].mx;
         state.marginY = map[val].my;
@@ -1938,7 +1936,7 @@ git push -u origin main</div>
       const algo = state.algorithm;
       const box = computeCornerBox(W, H);
 
-      if (state.maskTool === 'corner' || state.customRects.length === 0) {
+      if (!state.skipCorner && (state.maskTool === 'corner' || state.customRects.length === 0)) {
         if (algo === 'signed_hybrid' || algo === 'signed_pure') {
           applySignedReverseAlphaBox(data, W, H, box, algo === 'signed_hybrid');
         } else {
@@ -2300,7 +2298,8 @@ git push -u origin main</div>
     }
 
     function updateCornerParams() {
-      state.boxSize = parseInt(document.getElementById('rngBoxSize').value, 10);
+      state.skipCorner = false; state.lastDetectedTag = "Manual";
+        state.boxSize = parseInt(document.getElementById('rngBoxSize').value, 10);
       state.marginX = parseInt(document.getElementById('rngMarginX').value, 10);
       state.marginY = parseInt(document.getElementById('rngMarginY').value, 10);
       syncSlidersFromState();
@@ -2308,7 +2307,8 @@ git push -u origin main</div>
     }
 
     function nudgeBox(dmx, dmy) {
-      state.marginX = Math.max(0, state.marginX + dmx);
+      state.skipCorner = false; state.lastDetectedTag = "Manual";
+        state.marginX = Math.max(0, state.marginX + dmx);
       state.marginY = Math.max(0, state.marginY + dmy);
       syncSlidersFromState();
       if (state.hasMedia) processCurrentMedia();
@@ -2488,7 +2488,7 @@ git push -u origin main</div>
       document.getElementById('statTier').textContent = state.tierLabel;
       document.getElementById('statROI').textContent = `${box.w}×${box.h} @ (${box.x},${box.y})`;
       document.getElementById('statMargins').textContent = `R: ${state.marginX}px, B: ${state.marginY}px`;
-      document.getElementById('statConfidence').textContent = `${state.lastDetectedTag} (${(state.lastConfidence * 100).toFixed(1)}%)`;
+      document.getElementById('statConfidence').textContent = state.lastDetectedTag === 'Manual' ? 'Manual' : `${state.lastDetectedTag} (${(state.lastConfidence * 100).toFixed(1)}%)`;
       document.getElementById('detectedBadge').textContent = `${state.aspectRatioLabel.split(' ')[0]} • ${box.w}px`;
       document.getElementById('btnDownloadMain').disabled = !state.hasMedia;
     }
@@ -2513,6 +2513,7 @@ git push -u origin main</div>
       const pt = getCanvasCoords(e);
       if (state.maskTool === 'corner') {
         const half = state.boxSize / 2;
+        state.skipCorner = false; state.lastDetectedTag = "Manual";
         state.marginX = Math.max(0, Math.round(state.width - pt.x - half));
         state.marginY = Math.max(0, Math.round(state.height - pt.y - half));
         syncSlidersFromState();
@@ -2749,7 +2750,7 @@ git push -u origin main</div>
         }, mime, 0.98);
       });
 
-      showToast(`Auto-detected & exported ${state.batchQueue.length} clean images across all ratios!`);
+      showToast(`Processed ${state.batchQueue.length} images. Weak matches keep the original corner.`);
     }
 
     // =========================================================================
