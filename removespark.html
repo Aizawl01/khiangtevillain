@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClearSpark — Multi-Ratio Local Gemini & Veo Watermark Remover</title>
-  <meta name="description" content="100% Client-side Gemini & Veo watermark remover for all 15 aspect ratios and resolution tiers (0.5K, 1K, 2K, 4K, 720p, 1080p). Runs locally in your browser." />
+  <title>ClearSpark Studio — KhiangteVillain AI</title>
+  <meta name="theme-color" content="#080914">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <meta name="description" content="ClearSpark Studio by KhiangteVillain AI. Detect and clean visible spark marks in images and video locally in your browser.">
   <style>
     :root {
       --bg-base: #0b0f17;
@@ -13,14 +16,14 @@
       --bg-card-hover: #263449;
       --bg-input: #0f172a;
       --border: #2e3c51;
-      --border-focus: #38bdf8;
+      --border-focus: #4feaff;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
-      --accent: #38bdf8;
+      --accent: #4feaff;
       --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --indigo: #818cf8;
+      --accent-soft: rgba(79, 234, 255, 0.14);
+      --indigo: #ff3eab;
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
@@ -76,13 +79,13 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      background: linear-gradient(135deg, #4feaff 0%, #ff3eab 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #0b0f17;
       font-weight: 800;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 20px rgba(79, 234, 255, 0.35);
       flex-shrink: 0;
     }
 
@@ -361,7 +364,7 @@
       background: var(--accent);
       cursor: pointer;
       border: 2px solid #0b0f17;
-      box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 6px rgba(79, 234, 255, 0.6);
     }
 
     .preset-grid {
@@ -527,7 +530,7 @@
     .dropzone.dragover, .dropzone:hover {
       border-color: var(--accent);
       background: rgba(30, 41, 59, 0.75);
-      box-shadow: 0 0 35px rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 35px rgba(79, 234, 255, 0.12);
     }
 
     .dropzone-icon {
@@ -603,7 +606,7 @@
     .progress-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      background: linear-gradient(90deg, #4feaff, #ff3eab);
       transition: width 0.1s linear;
     }
 
@@ -822,45 +825,57 @@
       transform: translateY(0);
       opacity: 1;
     }
+  
+    :root{--ink:#080914;--paper:#edece5;--acid:#4feaff;--pink:#ff3eab;--line:rgba(237,236,229,.19);--bg-base:var(--ink);--bg-panel:#0d0e1b;--bg-card:#171827;--bg-card-hover:#202132;--border:var(--line);--text-main:var(--paper);--text-muted:#b8bac7;--text-dim:#999bac;--accent:var(--acid);--accent-hover:#90f5ff;--font:"Space Grotesk",Arial,sans-serif;--mono:"DM Mono",monospace}
+    .kv,.kv div{display:flex;align-items:center;gap:24px}.kv{justify-content:space-between;padding:12px 3vw;border-bottom:1px solid var(--line)}
+    .kv a{color:var(--paper);font:500 13px var(--mono);text-transform:uppercase;text-decoration:none}
+    .kv .kvlogo{font:bold 25px var(--mono);letter-spacing:-2px}.kvlogo span,.kv a:hover,.kicker{color:var(--acid)}
+    header{position:static;background:var(--ink);padding:12px 3vw}
+    h1{font:700 34px/1 var(--font);letter-spacing:-.065em}h1 span,.dropzone h2 em{color:var(--pink);font-style:normal}
+    .workspace{min-height:calc(100vh - 130px);grid-template-columns:320px minmax(0,1fr) 300px}
+    .left-sidebar,.right-sidebar{max-height:calc(100vh - 130px)}
+    .panel-section,.stage-toolbar{background:#10111d}.panel-section{border-radius:16px}
+    .section-header,.kicker{font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+    .center-stage{min-width:0;background-color:var(--ink);background-image:linear-gradient(#4feaff09 1px,transparent 1px),linear-gradient(90deg,#4feaff09 1px,transparent 1px);background-size:42px 42px}
+    .btn,.mode-tab,.mode-tabs{border-radius:30px;font-family:var(--font)}
+    .btn-primary,.mode-tab.active,.btn-emerald{background:var(--acid);border-color:var(--acid);color:var(--ink);box-shadow:none}
+    .btn-primary:hover:not(:disabled),.btn-emerald:hover:not(:disabled),.mode-tab.active:hover{background:#93f7ff;color:var(--ink)}
+    .dropzone{width:min(100%,540px);padding:clamp(20px,4vw,52px) 24px;background:#10111df5;border:1px dashed #4feaff88;border-radius:22px}
+    .dropzone h2{font:700 clamp(32px,3.6vw,58px)/1.04 var(--font);letter-spacing:-.065em;margin:14px 0}
+    .dropzone p{max-width:36ch;margin:0 auto 22px;color:var(--text-muted);font-size:15px;line-height:1.6}
+    .dropzone-icon{color:var(--acid)}.demo-buttons{justify-content:center;flex-wrap:wrap}
+    :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+    @media(max-width:1180px){.workspace{grid-template-columns:300px minmax(0,1fr)}.left-sidebar,.right-sidebar{max-height:none}}
+    @media(max-width:820px){.workspace{display:flex;flex-direction:column}.center-stage{order:-1}.canvas-viewport{padding:12px;min-height:360px}.kv,.kv div,header{gap:12px}.kv div{flex-wrap:wrap;justify-content:flex-end}.kv a{font-size:10px}.header-badges{flex-wrap:wrap}.stage-toolbar{padding:10px}.dropzone{padding:24px 14px}.left-sidebar,.right-sidebar{overflow:visible}.toolbar-group{max-width:100%}}
+  .loupe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.loupe-box,.panel-section,.toolbar-group,.left-sidebar,.right-sidebar{min-width:0}.loupe-canvas{width:100%;max-width:100%;height:auto;aspect-ratio:1}.btn{white-space:normal}select,.canvas-container{max-width:100%}.video-bar{flex-wrap:wrap}
+    @media(max-width:520px){header{gap:10px;padding:10px 14px}h1{font-size:26px}.mode-tab{padding:7px 10px;font-size:12px}.kv div{gap:8px}.kv a{font-size:9px}.header-badges{gap:8px}.privacy-pill{font-size:10px}.toolbar-group select{min-width:0;width:100%}.dropzone h2{font-size:36px}.canvas-viewport{min-width:0}.demo-buttons{gap:7px}}
   </style>
 </head>
 <body>
 
-  <!-- TOP HEADER -->
+  <nav class="kv" aria-label="Main navigation"><a class="kvlogo" href="/" aria-label="KhiangteVillain AI home">KV<span>///</span></a><div><a href="/">Home</a><a href="/#work">Work</a><a href="/#prompts">Prompt vault</a><a href="/ascii-studio/">ASCII Studio</a></div></nav>
   <header>
-    <div class="brand">
-      <div class="brand-icon" title="ClearSpark Multi-Ratio Watermark Studio">✦</div>
-      <div>
-        <div class="brand-title">
-          ClearSpark Studio
-          <span class="badge-tag">v4.0 All-Ratio Catalog</span>
-        </div>
-        <div class="brand-subtitle">Auto-Detects All 15 Aspect Ratios &amp; Tiers (0.5K · 1K · 2K · 4K · 720p · 1080p)</div>
-      </div>
-    </div>
-
+    <div class="brand"><h1>Clear<span>Spark</span></h1></div>
     <div class="mode-tabs" role="tablist">
       <button class="mode-tab active" id="tabImageMode" onclick="switchMediaMode('image')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-        Image Remover
+        Images
       </button>
       <button class="mode-tab" id="tabVideoMode" onclick="switchMediaMode('video')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        Video Remover (Veo / MP4)
+        Video
       </button>
     </div>
 
     <div class="header-badges">
-      <div class="privacy-pill" title="Zero network calls. All pixel & frame math runs inside your browser's local memory.">
+      <div class="privacy-pill" title="Your images and video frames are processed locally.">
         <span class="privacy-dot"></span>
-        100% Local • 0 Bytes Uploaded
+        Media stays on your device
       </div>
       <button class="btn btn-sm" onclick="toggleModal('ratioModal', true)">
-        📐 Aspect Ratio Table
+        Aspect ratios
       </button>
-      <button class="btn btn-sm" onclick="toggleModal('githubModal', true)">
-        🚀 GitHub Pages Guide
-      </button>
+      
     </div>
   </header>
 
@@ -873,12 +888,12 @@
       <!-- 1. Multi-Ratio Catalog Auto-Detector & Quick Presets -->
       <div class="panel-section">
         <div class="section-header">
-          <span>1. Multi-Ratio Auto-Detection</span>
+          <span>01 / Detection</span>
           <span class="badge-tag" id="detectedBadge">Auto-Ready</span>
         </div>
 
-        <button class="btn btn-primary" style="width:100%;" onclick="runSmartAutoDetect(true)" id="btnSnapLocate" title="Matches dimensions & aspect ratio against the 2026 Gemini/Veo catalog and verifies via High-Pass NCC + Post-Removal Seam Check">
-          🎯 Auto-Detect Ratio &amp; Position (HP-NCC)
+        <button class="btn btn-primary" style="width:100%;" onclick="runSmartAutoDetect(true)" id="btnSnapLocate" title="Find the best matching spark size and location">
+          Detect spark
         </button>
 
         <div class="control-group">
@@ -914,7 +929,7 @@
       <!-- 2. Selection & Masking Tool -->
       <div class="panel-section">
         <div class="section-header">
-          <span>2. Region &amp; Mask Fine-Tuning</span>
+          <span>02 / Mask</span>
           <button class="btn btn-sm" onclick="clearCustomMasks()" style="padding:2px 7px; font-size:11px;">Clear Brush</button>
         </div>
 
@@ -968,10 +983,10 @@
         </div>
       </div>
 
-      <!-- 3. Restoration Engine & Tuning -->
+      <!-- 03 / Restoration & Tuning -->
       <div class="panel-section">
         <div class="section-header">
-          <span>3. Restoration Engine</span>
+          <span>03 / Restoration</span>
         </div>
 
         <div class="control-group">
@@ -1006,9 +1021,9 @@
         <div class="control-group">
           <div class="control-label">
             <span>Perimeter Ring Cleanup Blend</span>
-            <span class="control-val" id="valRimBlend">80%</span>
+            <span class="control-val" id="valRimBlend">0%</span>
           </div>
-          <input type="range" id="rngRimBlend" min="0" max="100" step="5" value="80" oninput="updateAlgorithmParams()" />
+          <input type="range" id="rngRimBlend" min="0" max="100" step="5" value="0" oninput="updateAlgorithmParams()" />
         </div>
 
         <div class="control-group">
@@ -1085,19 +1100,18 @@
           <div class="dropzone-icon">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           </div>
-          <h2>Drop Gemini Image or Veo Video (Any Aspect Ratio)</h2>
-          <p>
-            Automatically identifies all <strong>15 Gemini aspect ratios</strong> (<code>1:1</code>, <code>16:9</code>, <code>9:16</code>, <code>4:3</code>, <code>3:4</code>, <code>3:2</code>, <code>2:3</code>, <code>4:5</code>, <code>5:4</code>, <code>21:9</code>, <code>4:1</code>, <code>1:4</code>, <code>8:1</code>, <code>1:8</code>) across <code>0.5K–4K</code> &amp; <code>720p–1080p</code> tiers.
-          </p>
+          <small class="kicker">KhiangteVillain AI / Creator tools</small>
+          <h2>Drop your <em>media.</em></h2>
+          <p>Open a Gemini image or Veo video. Check the detected spark in the preview, adjust the edges if needed, then export.</p>
           <div class="demo-buttons" onclick="event.stopPropagation()">
             <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
-              Select Local Files
+              Choose files
             </button>
             <button class="btn" onclick="loadSelectedDemo('16_9_1k')">
-              ✨ Try 16:9 1K Sample
+              Sample image
             </button>
             <button class="btn" onclick="loadDemoVideo()">
-              🎬 Try 9:16 1080p Video
+              Sample video
             </button>
           </div>
         </div>
@@ -1156,7 +1170,7 @@
         </div>
 
         <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
-          <span style="font-size:11.5px; color:var(--text-muted);">1px Sub-Pixel Nudge:</span>
+          <span style="font-size:11.5px; color:var(--text-muted);">Move 1 px:</span>
           <div class="nudge-grid">
             <div></div>
             <button class="nudge-btn" onclick="nudgeBox(0, 1)" title="Move Up 1px (W)">▲</button>
@@ -1199,7 +1213,7 @@
           </div>
           <div class="stat-row">
             <span>Matched Rule</span>
-            <strong id="statConfidence" style="color:#38bdf8;">—</strong>
+            <strong id="statConfidence" style="color:#4feaff;">—</strong>
           </div>
         </div>
       </div>
@@ -1617,8 +1631,9 @@ git push -u origin main</div>
       algorithm: 'signed_hybrid',
       alphaGain: 1.00,
       darkGain: 1.00,
-      rimBlend: 80,
+      rimBlend: 0,
       grainStrength: 65,
+      skipCorner: false,
       lastConfidence: 0.0,
       lastDetectedTag: 'Auto-Catalog',
       aspectRatioLabel: '—',
@@ -1755,7 +1770,7 @@ git push -u origin main</div>
     /**
      * Runs the full Multi-Aspect-Ratio Catalog + High-Pass NCC Auto-Detector
      */
-    function runSmartAutoDetect(showNotification = false) {
+    function runSmartAutoDetect(showNotification = false, detectOnly = false) {
       if (!state.hasMedia || !state.originalImageData) return;
       const W = state.width;
       const H = state.height;
@@ -1831,38 +1846,35 @@ git push -u origin main</div>
         }
       }
 
-      // 1px refinement around bestMatch
-      if (bestMatch) {
-        const s = bestMatch.size;
-        const blurR = Math.max(1, Math.round(s * 3.0 / 24.0));
-        const hpQuad = getHpQuad(blurR);
-        const { hp: tHp, std: tStd } = computeHighPassTemplate(s);
-        const baseMx = bestMatch.mx, baseMy = bestMatch.my;
-
-        for (let dmy = -1; dmy <= 1; dmy++) {
-          for (let dmx = -1; dmx <= 1; dmx++) {
-            const mx = baseMx + dmx, my = baseMy + dmy;
-            const lx = quadW - s - mx, ly = quadH - s - my;
-            if (lx < 0 || ly < 0 || lx + s > quadW || ly + s > quadH) continue;
-            let num = 0, iVar = 0;
-            for (let y = 0; y < s; y++) {
-              const qRow = (ly + y) * quadW + lx;
-              const tRow = y * s;
-              for (let x = 0; x < s; x++) {
-                const iv = hpQuad[qRow + x];
-                num += iv * tHp[tRow + x];
-                iVar += iv * iv;
+      // Refine both scale and position around the winning center.
+      if (bestMatch && bestMatch.rawNcc > 0.12) {
+        const seed = bestMatch;
+        const span = Math.min(10, Math.max(3, Math.round(seed.size * 0.08)));
+        for (let s = Math.max(14, seed.size-span); s <= Math.min(220, seed.size+span,W,H); s++) {
+          const hpQuad = getHpQuad(Math.max(1, Math.round(s/8)));
+          const {hp,std} = computeHighPassTemplate(s);
+          const shift = Math.round((seed.size-s)/2);
+          for (let dy=-2; dy<=2; dy++) for (let dx=-2; dx<=2; dx++) {
+            const mx=seed.mx+shift+dx, my=seed.my+shift+dy;
+            const lx=quadW-s-mx, ly=quadH-s-my;
+            if (mx<0 || my<0 || lx<0 || ly<0) continue;
+            let dot=0, energy=0;
+            for (let y=0; y<s; y++) {
+              const row=(ly+y)*quadW+lx;
+              for (let x=0; x<s; x++) {
+                const v=hpQuad[row+x];
+                dot+=v*hp[y*s+x];
+                energy+=v*v;
               }
             }
-            const rawNcc = num / ((Math.sqrt(iVar) || 1e-5) * tStd);
-            if (rawNcc > bestMatch.rawNcc) {
-              bestMatch = { size: s, mx, my, tag: bestMatch.tag, rawNcc };
-            }
+            const rawNcc=dot/(Math.sqrt(energy)*std || 1e-9);
+            if (rawNcc>bestMatch.rawNcc) bestMatch={size:s,mx,my,rawNcc,tag:seed.tag};
           }
         }
       }
 
-      if (bestMatch && bestMatch.rawNcc > 0.16) {
+      state.skipCorner = !bestMatch || bestMatch.rawNcc < (bestMatch.size < 32 ? 0.42 : 0.32);
+      if (!state.skipCorner) {
         state.boxSize = bestMatch.size;
         state.marginX = bestMatch.mx;
         state.marginY = bestMatch.my;
@@ -1874,16 +1886,17 @@ git push -u origin main</div>
         state.boxSize = pool[0].size;
         state.marginX = pool[0].mx;
         state.marginY = pool[0].my;
-        state.lastConfidence = bestMatch ? Math.max(0.12, bestMatch.rawNcc) : 0.20;
-        state.lastDetectedTag = pool[0].tag;
+        state.lastConfidence = bestMatch ? Math.max(0, bestMatch.rawNcc) : 0;
+        state.lastDetectedTag = 'Weak match · corner skipped';
       }
 
+      if (detectOnly) return;
       document.getElementById('selRatioOverride').value = 'auto_catalog';
       syncSlidersFromState();
       processCurrentMedia();
 
       if (showNotification) {
-        showToast(`${state.aspectRatioLabel}: Locked ${state.boxSize}×${state.boxSize}px @ margin (${state.marginX},${state.marginY}) • ${(state.lastConfidence * 100).toFixed(1)}%`);
+        showToast(state.skipCorner ? "Weak match. Corner unchanged. Adjust size or position to apply manually." : `${state.aspectRatioLabel}: Locked ${state.boxSize}×${state.boxSize}px @ margin (${state.marginX},${state.marginY}) • ${(state.lastConfidence * 100).toFixed(1)}%`);
       }
     }
 
@@ -1921,6 +1934,7 @@ git push -u origin main</div>
       };
 
       if (map[val]) {
+        state.skipCorner = false; state.lastDetectedTag = "Manual";
         state.boxSize = map[val].s;
         state.marginX = map[val].mx;
         state.marginY = map[val].my;
@@ -1938,7 +1952,7 @@ git push -u origin main</div>
       const algo = state.algorithm;
       const box = computeCornerBox(W, H);
 
-      if (state.maskTool === 'corner' || state.customRects.length === 0) {
+      if (!state.skipCorner && (state.maskTool === 'corner' || state.customRects.length === 0)) {
         if (algo === 'signed_hybrid' || algo === 'signed_pure') {
           applySignedReverseAlphaBox(data, W, H, box, algo === 'signed_hybrid');
         } else {
@@ -1970,9 +1984,15 @@ git push -u origin main</div>
       }
     }
 
+    // Symmetric opacity profiles measured from compressed portrait media.
+    // Only use these for the matching geometry. Other formats retain the general model.
+    const portraitProfiles = Object.fromEntries(Object.entries({"64":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ0MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEkxMEgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpMTCoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFTExFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUTExMTBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANExMTEw0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADExMTExMTAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBMTExMTEwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5MTExMTExMTA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9TExMTExMTEw9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkTExMTExMTExMTCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMTExMTExMTExMTExMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIQ0xMTExMTExMTExMTEMIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO0xMTExMTExMTExMTExMOwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL0xMTExMTExMTExMTExMTEwvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL0xMTExMTExMTExMTExMTExMTC8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIO0xMTExMTExMTExMTExMTExMTExMOwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMQ0xMTExMTExMTExMTExMTExMTExMTExDDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkTExMTExMTExMTExMTExMTExMTExMTExMTEwkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA49TExMTExMTExMTExMTExMTExMTExMTExMTExMTD0OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADDBMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTDAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUNExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTDQUAAAAAAAAAAAAAAAAAAAAAAAAAAAAEipFTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEUqEgAAAAAAAAAAAAAAAAAAAAAAQ0xMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExDAAAAAAAAAAAAAAAAAAAAAENMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQwAAAAAAAAAAAAAAAAAAAAAAEipFTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEUqEgAAAAAAAAAAAAAAAAAAAAAAAAAAABQ0TExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMNBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEwwDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA49TExMTExMTExMTExMTExMTExMTExMTExMTExMTD0OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACRMTExMTExMTExMTExMTExMTExMTExMTExMTCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADENMTExMTExMTExMTExMTExMTExMTExMQwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIO0xMTExMTExMTExMTExMTExMTExMOwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvTExMTExMTExMTExMTExMTExMLwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC9MTExMTExMTExMTExMTExMLwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAO0xMTExMTExMTExMTExMOwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhDTExMTExMTExMTExMQwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADExMTExMTExMTExMTAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkTExMTExMTExMTCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD1MTExMTExMTD0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOTExMTExMTEwOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBMTExMTEwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMTExMTExMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRMTExMNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUTExMTBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEVMTEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqTEwqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEkxMEgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABDQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==","69":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE0UTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHNUw1BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQUxBEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXTExMFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0TExMNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFBTExMQREAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC9MTExMTC8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEkBMTExMTEASAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL0xMTExMTEwvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYRUxMTExMTExFGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2TExMTExMTExMNgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpHTExMTExMTExMRyoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkZMTExMTExMTExMTEYaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVQUxMTExMTExMTExMTExBFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6TExMTExMTExMTExMTExMOgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRMTExMTExMTExMTExMTExMTDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANExMTExMTExMTExMTExMTExMTEw0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABU6TExMTExMTExMTExMTExMTExMTExMOhUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkFMTExMTExMTExMTExMTExMTExMTExMTEEaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqRkxMTExMTExMTExMTExMTExMTExMTExMTExGKgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDZHTExMTExMTExMTExMTExMTExMTExMTExMTExMRzYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABIvRUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExFLxIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARL0BMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEAvEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcQFzRBTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQTQXEAcAAAAAAAAAAAAAAAAAAAAAAAAAEzVBTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQTUTAAAAAAAAAAAAAAAAAAAAAAAARUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExFAAAAAAAAAAAAAAAAAAAAAAAAEzVBTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQTUTAAAAAAAAAAAAAAAAAAAAAAAAAAcQFzRBTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQTQXEAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARL0BMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTEAvEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABIvRUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExFLxIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGDZHTExMTExMTExMTExMTExMTExMTExMTExMTExMRzYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqRkxMTExMTExMTExMTExMTExMTExMTExMTExGKgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkFMTExMTExMTExMTExMTExMTExMTExMTEEaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABU6TExMTExMTExMTExMTExMTExMTExMOhUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANExMTExMTExMTExMTExMTExMTEw0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADRMTExMTExMTExMTExMTExMTDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6TExMTExMTExMTExMTExMOgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVQUxMTExMTExMTExMTExBFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGkZMTExMTExMTExMTEYaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACpHTExMTExMTExMRyoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2TExMTExMTExMNgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYRUxMTExMTExFGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL0xMTExMTEwvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEkBMTExMTEASAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC9MTExMTC8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFBTExMQREAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0TExMNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXTExMFwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQQUxBEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHNUw1BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE0UTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"})
+      .map(([size, data]) => [size, Float32Array.from(atob(data), c => c.charCodeAt(0)/255)]));
     function applySignedReverseAlphaBox(data, W, H, box, withPerimeterCleanup) {
       const { x: bx, y: by, w: size } = box;
-      const saMap = getCalibratedSignedAlpha(size);
+      const calibrated = (W===720 && H===1280 && size===64 && bx===568 && by===1128) ||
+        (W===768 && H===1376 && size===69 && bx===605 && by===1213);
+      const saMap = calibrated ? portraitProfiles[size] : getCalibratedSignedAlpha(size);
       const kPos = state.alphaGain;
       const kNeg = state.darkGain;
 
@@ -2004,6 +2024,31 @@ git push -u origin main</div>
           roi[i3] = Math.max(0, Math.min(255, roi[i3] * inv));
           roi[i3 + 1] = Math.max(0, Math.min(255, roi[i3 + 1] * inv));
           roi[i3 + 2] = Math.max(0, Math.min(255, roi[i3 + 2] * inv));
+        }
+      }
+
+      // Compressed edges retain chroma bleed. Interpolate only the narrow transition,
+      // preferring opposite samples with matching colors so lines can continue across it.
+      if (calibrated && withPerimeterCleanup) {
+        const src=roi.slice();
+        for(let y=4;y<size-4;y++) for(let x=4;x<size-4;x++){
+          const i=y*size+x;
+          let lo=1,hi=0;
+          for(let j=-1;j<=1;j++) for(let k=-1;k<=1;k++){
+            const a=saMap[i+j*size+k];lo=Math.min(lo,a);hi=Math.max(hi,a);
+          }
+          if(hi-lo<0.09) continue;
+          let best=Infinity, pick=0;
+          for(const d of [3,3*size,2*size+2,2*size-2,3*size+1,3*size-1,size+3,size-3]){
+            if(Math.abs(saMap[i-d]-saMap[i+d])<0.26) continue;
+            let cost=0;
+            for(let c=0;c<3;c++) cost+=Math.abs(src[3*(i-d)+c]-src[3*(i+d)+c]);
+            if(cost<best){best=cost;pick=d;}
+          }
+          if(pick) for(let c=0;c<3;c++){
+            const p=i*3+c, mix=best<45 ? .92 : .38;
+            roi[p]+=(.5*(src[p-3*pick]+src[p+3*pick])-src[p])*mix;
+          }
         }
       }
 
@@ -2300,7 +2345,8 @@ git push -u origin main</div>
     }
 
     function updateCornerParams() {
-      state.boxSize = parseInt(document.getElementById('rngBoxSize').value, 10);
+      state.skipCorner = false; state.lastDetectedTag = "Manual";
+        state.boxSize = parseInt(document.getElementById('rngBoxSize').value, 10);
       state.marginX = parseInt(document.getElementById('rngMarginX').value, 10);
       state.marginY = parseInt(document.getElementById('rngMarginY').value, 10);
       syncSlidersFromState();
@@ -2308,7 +2354,8 @@ git push -u origin main</div>
     }
 
     function nudgeBox(dmx, dmy) {
-      state.marginX = Math.max(0, state.marginX + dmx);
+      state.skipCorner = false; state.lastDetectedTag = "Manual";
+        state.marginX = Math.max(0, state.marginX + dmx);
       state.marginY = Math.max(0, state.marginY + dmy);
       syncSlidersFromState();
       if (state.hasMedia) processCurrentMedia();
@@ -2426,7 +2473,7 @@ git push -u origin main</div>
       if (showGuide && !state.holdOriginal) {
         const box = computeCornerBox(W, H);
         overlayCtx.save();
-        overlayCtx.strokeStyle = '#38bdf8';
+        overlayCtx.strokeStyle = '#4feaff';
         overlayCtx.lineWidth = Math.max(1.5, Math.round(Math.max(W, H) / 400));
         overlayCtx.setLineDash([5, 3]);
         overlayCtx.strokeRect(box.x, box.y, box.w, box.h);
@@ -2445,7 +2492,7 @@ git push -u origin main</div>
         const pct = parseInt(document.getElementById('rngSplitPos').value, 10) / 100;
         const splitX = Math.round(W * pct);
         overlayCtx.save();
-        overlayCtx.strokeStyle = '#38bdf8';
+        overlayCtx.strokeStyle = '#4feaff';
         overlayCtx.lineWidth = Math.max(2, Math.round(W / 350));
         overlayCtx.beginPath();
         overlayCtx.moveTo(splitX, 0);
@@ -2488,8 +2535,8 @@ git push -u origin main</div>
       document.getElementById('statTier').textContent = state.tierLabel;
       document.getElementById('statROI').textContent = `${box.w}×${box.h} @ (${box.x},${box.y})`;
       document.getElementById('statMargins').textContent = `R: ${state.marginX}px, B: ${state.marginY}px`;
-      document.getElementById('statConfidence').textContent = `${state.lastDetectedTag} (${(state.lastConfidence * 100).toFixed(1)}%)`;
-      document.getElementById('detectedBadge').textContent = `${state.aspectRatioLabel.split(' ')[0]} • ${box.w}px`;
+      document.getElementById('statConfidence').textContent = state.lastDetectedTag === 'Manual' ? 'Manual' : `${state.lastDetectedTag} (${(state.lastConfidence * 100).toFixed(1)}%)`;
+      document.getElementById('detectedBadge').textContent = state.skipCorner ? 'Skipped · weak match' : `${state.aspectRatioLabel.split(' ')[0]} • ${box.w}px`;
       document.getElementById('btnDownloadMain').disabled = !state.hasMedia;
     }
 
@@ -2513,6 +2560,7 @@ git push -u origin main</div>
       const pt = getCanvasCoords(e);
       if (state.maskTool === 'corner') {
         const half = state.boxSize / 2;
+        state.skipCorner = false; state.lastDetectedTag = "Manual";
         state.marginX = Math.max(0, Math.round(state.width - pt.x - half));
         state.marginY = Math.max(0, Math.round(state.height - pt.y - half));
         syncSlidersFromState();
@@ -2727,11 +2775,16 @@ git push -u origin main</div>
       const mime = document.getElementById('selExportFormat').value;
       const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
 
+      const previous = {...state};
+      state.customRects = [];
+      state.userMask = null;
+      let skipped = 0;
       state.batchQueue.forEach((item) => {
         state.width = item.width;
         state.height = item.height;
         state.originalImageData = item.origData;
-        runSmartAutoDetect(false);
+        runSmartAutoDetect(false, true);
+        if (state.skipCorner) skipped++;
 
         const copy = new ImageData(new Uint8ClampedArray(item.origData.data), item.width, item.height);
         restoreFrameBuffer(copy, item.width, item.height);
@@ -2749,7 +2802,8 @@ git push -u origin main</div>
         }, mime, 0.98);
       });
 
-      showToast(`Auto-detected & exported ${state.batchQueue.length} clean images across all ratios!`);
+      Object.assign(state, previous);
+      showToast(`Processed ${state.batchQueue.length} images. ${skipped} weak matches left unchanged.`);
     }
 
     // =========================================================================
@@ -3123,9 +3177,7 @@ git push -u origin main</div>
       recorder.stop();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadSelectedDemo('9_16_scaled');
-    });
+    
   </script>
 </body>
 </html>
