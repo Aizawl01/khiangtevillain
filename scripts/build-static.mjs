@@ -14,5 +14,5 @@ for(const folder of ['prompt-packs','python-code','game','cloud','ascii-studio']
 for(const version of ['lab','lab-v3','lab-v4','lab-v5','lab-v6','lab-v7','lab-v8','lab-v9','lab-v10','lab-v11','lab-v12','lab-v13','lab-v14'])copy('lab',version);
 copy('removespark.html');
 copy('sonic-code');
+copy('zoram-worlds/index.html');
 console.log(`Built ${output}`);
-
