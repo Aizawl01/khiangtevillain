@@ -37880,7 +37880,7 @@ var camSmoothPos = new Vector3(0, 14, 38);
 var camSmoothTarget = new Vector3(0, 0, 0);
 var camUpVec = new Vector3(0, 1, 0);
 var camInitialized = false;
-var orbit = { yaw: 0.34, pitch: 0.34, v: 0.19, id: null, delay: 0 };
+var orbit = { yaw: 0.34, pitch: 0.34, v: 0, id: null, delay: 0 };
 var surface = renderer.domElement;
 surface.style.touchAction = "none";
 surface.addEventListener("pointerdown", (e) => {
@@ -37922,9 +37922,23 @@ function updateCameraAndSun(dt) {
   const desiredUp = new Vector3(0, 1, 0);
   if (effectiveMode === "landing") {
     if (orbit.id === null) {
+      // Follow the demo rider's radial direction, keeping the globe centered.
+      const yaw = Math.atan2(s.up.x, s.up.z) - 0.13;
+      const pitch = Math.asin(clamp2(s.up.y, -1, 1)) - 0.48;
       orbit.delay -= dt;
-      orbit.v = lerp2(orbit.v, orbit.delay > 0 ? 0 : 0.19, 1 - Math.exp(-dt * 3.7));
+      orbit.v *= Math.exp(-dt * 3.7);
       orbit.yaw += orbit.v * dt;
+      if (!camInitialized) {
+        orbit.yaw = yaw;
+        orbit.pitch = pitch;
+      } else if (orbit.delay <= 0) {
+        // Take the short arc across the longitude seam after a drag.
+        const d = yaw - orbit.yaw;
+        const blend = 1 - Math.exp(-dt * 5);
+        const limit = 2.4 * dt;
+        orbit.yaw += clamp2(Math.atan2(Math.sin(d), Math.cos(d)) * blend, -limit, limit);
+        orbit.pitch += clamp2((pitch - orbit.pitch) * blend, -limit, limit);
+      }
     }
     const radius = 61 * Math.max(1, 0.86 / camera.aspect);
     desiredPos.setFromSphericalCoords(radius, Math.PI / 2 - orbit.pitch, orbit.yaw);
